@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Business Understanding — Latar Belakang, Tujuan, dan Rumusan Masalah &#8212; Sistem Klasifikasi Audio Berisik dan Non-berisik</title>
+    <title>Business Understanding — Latar Belakang, Tujuan, dan Rumusan Masalah &#8212; PSD Audio Detect — Klasifikasi Audio Berisik dan Non-berisik</title>
   
   
   
@@ -34,7 +34,7 @@
     <link rel="stylesheet" type="text/css" href="_static/styles/sphinx-book-theme.css?v=3c74b3bc" />
     <link rel="stylesheet" type="text/css" href="_static/togglebutton.css?v=9c3e77be" />
     <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
-    <link rel="stylesheet" type="text/css" href="_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css?v=8cd3d715" />
+    <link rel="stylesheet" type="text/css" href="_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
     <link rel="stylesheet" type="text/css" href="_static/sphinx-thebe.css?v=4fa983c6" />
     <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=95c83b7e" />
   
@@ -197,8 +197,8 @@
       
     
     
-    <img src="_static/feature_importance.png" class="logo__image only-light" alt="Sistem Klasifikasi Audio Berisik dan Non-berisik - Home"/>
-    <img src="_static/feature_importance.png" class="logo__image only-dark pst-js-only" alt="Sistem Klasifikasi Audio Berisik dan Non-berisik - Home"/>
+    <img src="_static/feature_importance.png" class="logo__image only-light" alt="PSD Audio Detect — Klasifikasi Audio Berisik dan Non-berisik - Home"/>
+    <img src="_static/feature_importance.png" class="logo__image only-dark pst-js-only" alt="PSD Audio Detect — Klasifikasi Audio Berisik dan Non-berisik - Home"/>
   
   
 </a></div>
@@ -407,48 +407,48 @@
                   
   <section class="tex2jax_ignore mathjax_ignore" id="business-understanding-latar-belakang-tujuan-dan-rumusan-masalah">
 <h1>Business Understanding — Latar Belakang, Tujuan, dan Rumusan Masalah<a class="headerlink" href="#business-understanding-latar-belakang-tujuan-dan-rumusan-masalah" title="Link to this heading">#</a></h1>
-<p>Tahap pertama dari metodologi CRISP-DM (<em>Cross-Industry Standard Process for Data Mining</em>) <span class="bibtex-citation" id="id1">[<a class="reference internal" href="conclusion.html#id9" title="Pete Chapman, Julian Clinton, Randy Kerber, Thomas Khabaza, Thomas Reinartz, Colin Shearer, and Rüdiger Wirth. Crisp-dm 1.0: step-by-step data mining guide. SPSS inc, 9:1–73, 2000.">CCK+00</a>]</span> adalah <em>Business Understanding</em>, yang bertujuan untuk memahami tujuan dan kebutuhan proyek dari sudut pandang pemecahan masalah praktis, kemudian menerjemahkannya ke dalam definisi masalah sains data.</p>
+<p>Tahap pertama dari metodologi CRISP-DM (<em>Cross-Industry Standard Process for Data Mining</em>) <span class="bibtex-citation" id="id1">[<a class="reference internal" href="conclusion.html#id6" title="Pete Chapman, Julian Clinton, Randy Kerber, Thomas Khabaza, Thomas Reinartz, Colin Shearer, and Rüdiger Wirth. Crisp-dm 1.0: step-by-step data mining guide. SPSS inc, 9:1–73, 2000.">CCK+00</a>]</span> adalah <em>Business Understanding</em>, yang bertujuan memahami kebutuhan proyek dari sisi pemecahan masalah praktis dan menerjemahkannya ke dalam definisi masalah sains data yang terukur.</p>
 <section id="latar-belakang">
 <h2>1.1 Latar Belakang<a class="headerlink" href="#latar-belakang" title="Link to this heading">#</a></h2>
-<p>Audio lingkungan memiliki karakteristik yang sangat bervariasi ditinjau dari segi energi sinyal, distribusi frekuensi spektral, serta dinamika temporal. Dalam berbagai skenario, seperti pemantauan kebisingan di ruang publik, ruang kerja, ruang belajar, hingga perpustakaan, keberadaan suara berisik (<em>noise</em>) dapat mengganggu konsentrasi dan kenyamanan. Pemeriksaan dan pemantauan manual terhadap setiap sumber audio memakan waktu dan tenaga yang besar. Oleh karena itu, proyek ini mengeksplorasi pembangunan sistem klasifikasi otomatis yang mampu memprediksi apakah suatu sinyal audio lingkungan tergolong ke dalam kategori <strong>berisik</strong> atau <strong>non-berisik</strong> berdasarkan ekstraksi representasi fitur-fitur akustik.</p>
+<p>Audio lingkungan memiliki karakteristik yang sangat beragam ditinjau dari energi sinyal, distribusi spektrum frekuensi, serta dinamika akustiknya. Pada berbagai ruang aktivitas seperti ruang belajar, ruang kerja, perpustakaan, maupun area publik, keberadaan suara berisik dapat mengganggu konsentrasi dan kenyamanan. Pemeriksaan secara manual terhadap banyak rekaman audio memakan waktu dan tenaga yang besar. Oleh karena itu, proyek ini membangun sistem klasifikasi otomatis untuk memprediksi apakah suatu sinyal audio lingkungan tergolong ke dalam kategori <strong>Berisik</strong> atau <strong>Non-berisik</strong> berdasarkan fitur akustik.</p>
 </section>
 <section id="rumusan-masalah">
 <h2>1.2 Rumusan Masalah<a class="headerlink" href="#rumusan-masalah" title="Link to this heading">#</a></h2>
 <p>Berdasarkan latar belakang tersebut, rumusan masalah utama dalam proyek ini adalah:</p>
 <blockquote>
-<div><p>Bagaimana merancang dan membangun sistem yang mampu mengklasifikasikan audio ke dalam kelas berisik dan non-berisik secara otomatis menggunakan ekstraksi fitur sinyal audio berbasis Librosa dan algoritma Random Forest?</p>
+<div><p>Bagaimana merancang dan membangun sistem klasifikasi audio dua kelas (<code class="docutils literal notranslate"><span class="pre">berisik</span></code> dan <code class="docutils literal notranslate"><span class="pre">non_berisik</span></code>) secara otomatis menggunakan ekstraksi 16 fitur akustik Librosa dan algoritma Random Forest, serta menyajikannya dalam aplikasi web deteksi mikrofon langsung yang dikemas dengan Docker?</p>
 </div></blockquote>
 </section>
 <section id="tujuan-proyek">
 <h2>1.3 Tujuan Proyek<a class="headerlink" href="#tujuan-proyek" title="Link to this heading">#</a></h2>
-<p>Tujuan spesifik yang ingin dicapai melalui proyek ini mencakup:</p>
+<p>Tujuan spesifik proyek ini mencakup:</p>
 <ol class="arabic simple">
-<li><p><strong>Memahami karakteristik dan kualitas dataset audio</strong>: Menganalisis variasi format berkas, <em>sample rate</em>, jumlah kanal, serta distribusi durasi rekaman lingkungan.</p></li>
-<li><p><strong>Menyiapkan pipeline data yang konsisten</strong>: Menyusun prosedur pra-pemrosesan (<em>preprocessing</em>) yang mencakup decoding fleksibel, konversi mono, <em>resampling</em> seragam pada 16 kHz, deduplikasi data, dan isolasi konflik label.</p></li>
-<li><p><strong>Mengekstrak fitur akustik berdimensi tetap</strong>: Menghasilkan 32 fitur akustik standar (RMS, <em>spectral centroid</em>, <em>zero-crossing rate</em>, dan koefisien MFCC 1–13) untuk merepresentasikan setiap rekaman audio.</p></li>
-<li><p><strong>Melatih dan mengevaluasi model pembelajaran mesin</strong>: Mengembangkan model klasifikasi Random Forest dengan strategi pemisahan data berbasis kelompok sumber rekaman (<em>grouped split</em>) untuk mengeliminasi potensi kebocoran data (<em>data leakage</em>).</p></li>
-<li><p><strong>Menyediakan prototipe aplikasi inferensi langsung</strong>: Mengintegrasikan model terlatih ke dalam aplikasi berbasis web interaktif Streamlit yang mampu menerima masukan audio mikrofon peramban secara <em>real-time</em>.</p></li>
+<li><p><strong>Memahami dan mengaudit kualitas dataset audio</strong>: Memeriksa kelengkapan fitur pada dataset kelas PSD-A (200 entri) serta mendeteksi duplikasi dan konflik label menggunakan <em>hash</em> SHA-256.</p></li>
+<li><p><strong>Menyiapkan pipeline pra-pemrosesan yang konsisten</strong>: Menyusun prosedur decoding audio (Librosa dengan <em>fallback</em> FFmpeg), konversi <strong>mono</strong>, dan <em>resampling</em> seragam pada <strong>22.050 Hz</strong> melalui <code class="docutils literal notranslate"><span class="pre">src/audio_features.py</span></code>.</p></li>
+<li><p><strong>Mengekstrak 16 fitur akustik berdimensi tetap</strong>: Menghasilkan vektor 16 fitur rata-rata (<em>mean</em>) yang terdiri atas <code class="docutils literal notranslate"><span class="pre">rms_mean</span></code>, <code class="docutils literal notranslate"><span class="pre">centroid_mean</span></code>, <code class="docutils literal notranslate"><span class="pre">zcr_mean</span></code>, dan <code class="docutils literal notranslate"><span class="pre">mfcc_1_mean</span></code> sampai <code class="docutils literal notranslate"><span class="pre">mfcc_13_mean</span></code>.</p></li>
+<li><p><strong>Melatih dan mengevaluasi model bebas kebocoran data</strong>: Membangun model <code class="docutils literal notranslate"><span class="pre">RandomForestClassifier</span></code> dengan validasi <strong>5-fold <code class="docutils literal notranslate"><span class="pre">StratifiedGroupKFold</span></code></strong> berbasis <code class="docutils literal notranslate"><span class="pre">source_student_id</span></code> agar tidak terjadi kebocoran data (<em>data leakage</em>) antar-perekam.</p></li>
+<li><p><strong>Menyediakan aplikasi inferensi langsung berbasis web dan Docker</strong>: Mengintegrasikan model terlatih ke aplikasi Streamlit + <code class="docutils literal notranslate"><span class="pre">streamlit-webrtc</span></code> (<code class="docutils literal notranslate"><span class="pre">app.py</span></code>) lengkap dengan visualizer gelombang suara dan suara peringatan otomatis, serta mengemasnya dalam <code class="docutils literal notranslate"><span class="pre">Dockerfile</span></code> dan <code class="docutils literal notranslate"><span class="pre">docker-compose.yml</span></code> pada port <code class="docutils literal notranslate"><span class="pre">8001:8080</span></code>.</p></li>
 </ol>
 </section>
 <section id="pengguna-dan-ruang-lingkup">
 <h2>1.4 Pengguna dan Ruang Lingkup<a class="headerlink" href="#pengguna-dan-ruang-lingkup" title="Link to this heading">#</a></h2>
 <ul class="simple">
-<li><p><strong>Sasaran Pengguna</strong>: Mahasiswa, dosen penilai, serta penguji proyek yang ingin menguji dan mendemonstrasikan kapabilitas klasifikasi suara lingkungan secara praktis melalui antarmuka web.</p></li>
-<li><p><strong>Ruang Lingkup Input</strong>: Aliran (<em>stream</em>) audio mikrofon peramban pengguna yang ditangkap secara lokal melalui protokol WebRTC dan dianalisis dalam jendela bergulir (<em>rolling window</em>) berdurasi default 10 detik.</p></li>
-<li><p><strong>Ruang Lingkup Output</strong>: Prediksi label kelas (<code class="docutils literal notranslate"><span class="pre">berisik</span></code> atau <code class="docutils literal notranslate"><span class="pre">non_berisik</span></code>), estimasi skor probabilitas model per kelas, visualisasi osiloskop/equalizer dinamis, serta notifikasi audio peringatan (“Jangan berisik!”).</p></li>
-<li><p><strong>Batasan Sistem</strong>: Proyek ini dirancang sebagai instrumen prototipe akademik dan pembuktian konsep (<em>proof-of-concept</em>). Sistem ini bukan merupakan alat ukur tingkat intensitas kebisingan (desibel / dB) yang terkalibrasi secara akustik industri.</p></li>
+<li><p><strong>Sasaran Pengguna</strong>: Mahasiswa, dosen penilai, dan penguji proyek mata kuliah Penambangan Sains Data (PSD-A) yang ingin menguji deteksi suara sekitar secara langsung melalui peramban.</p></li>
+<li><p><strong>Ruang Lingkup Input</strong>: Aliran audio mikrofon peramban melalui koneksi WebRTC tanpa perlu mengunggah berkas audio, dianalisis dalam jendela bergulir (<em>rolling window</em>) dengan panjang default <strong>10 detik</strong> (dapat diatur 5–15 detik) dan pembaruan prediksi default setiap <strong>2 detik</strong> (dapat diatur 1–5 detik).</p></li>
+<li><p><strong>Ruang Lingkup Output</strong>: Prediksi kelas (<code class="docutils literal notranslate"><span class="pre">Berisik</span></code> atau <code class="docutils literal notranslate"><span class="pre">Non-berisik</span></code>), skor model per kelas (<code class="docutils literal notranslate"><span class="pre">predict_proba</span></code>), nilai RMS jendela terkini, visualisasi waveform/equalizer HTML Canvas, serta audio peringatan <code class="docutils literal notranslate"><span class="pre">&quot;Jangan</span> <span class="pre">berisik!&quot;</span></code> (<code class="docutils literal notranslate"><span class="pre">assets/jangan_berisik.mp3</span></code>) saat status berubah menjadi <code class="docutils literal notranslate"><span class="pre">Berisik</span></code>.</p></li>
+<li><p><strong>Batasan Sistem</strong>: Proyek ini merupakan prototipe akademik, <strong>bukan</strong> alat ukur intensitas kebisingan terkalibrasi dalam satuan desibel (dB).</p></li>
 </ul>
 </section>
 <section id="definisi-target-dan-kriteria-keberhasilan">
 <h2>1.5 Definisi Target dan Kriteria Keberhasilan<a class="headerlink" href="#definisi-target-dan-kriteria-keberhasilan" title="Link to this heading">#</a></h2>
 <ul class="simple">
-<li><p><strong>Definisi Target</strong>: Label kelas target didefinisikan secara biner, yaitu <code class="docutils literal notranslate"><span class="pre">berisik</span></code> dan <code class="docutils literal notranslate"><span class="pre">non_berisik</span></code>, yang mengacu pada label folder sumber dataset perkuliahan.</p></li>
+<li><p><strong>Definisi Target</strong>: Label kelas target bersifat biner, yaitu <code class="docutils literal notranslate"><span class="pre">non_berisik</span></code> (<code class="docutils literal notranslate"><span class="pre">0</span></code>) dan <code class="docutils literal notranslate"><span class="pre">berisik</span></code> (<code class="docutils literal notranslate"><span class="pre">1</span></code>), mengikuti label dataset sumber perkuliahan.</p></li>
 <li><p><strong>Kriteria Keberhasilan Teknis</strong>:</p>
 <ol class="arabic simple">
-<li><p>Keberhasilan pembangunan pipeline end-to-end tanpa galat <em>runtime</em> pada proses decoding, ekstraksi fitur, hingga inferensi.</p></li>
-<li><p>Penerapan pemisahan data berbasis kelompok (<em>GroupKFold</em>) dengan nilai overlap kelompok sumber rekaman bernilai 0 antara subset latih dan uji guna mencegah <em>data leakage</em>.</p></li>
-<li><p>Kinerja model yang dievaluasi melalui metrik komprehensif (<em>Accuracy</em>, <em>Balanced Accuracy</em>, dan <em>Macro F1-score</em>) yang melampaui performa <em>majority baseline classifier</em>.</p></li>
-<li><p>Aplikasi web mampu menerima aliran mikrofon pengguna, memproses data audio dalam memori (<em>in-memory</em>), serta memperbarui prediksi inferensi secara berkala.</p></li>
+<li><p>Pipeline pembersihan data (<code class="docutils literal notranslate"><span class="pre">prepare_dataset.py</span></code>), pelatihan model (<code class="docutils literal notranslate"><span class="pre">train_model.py</span></code>), dan ekstraksi fitur (<code class="docutils literal notranslate"><span class="pre">src/audio_features.py</span></code>) berjalan end-to-end tanpa galat serta konsisten antara proses latih dan inferensi live (16 fitur <em>mean</em>, mono 22.050 Hz).</p></li>
+<li><p>Validasi silang 5-fold <code class="docutils literal notranslate"><span class="pre">StratifiedGroupKFold</span></code> memiliki nilai tumpang-tindih kelompok sumber (<code class="docutils literal notranslate"><span class="pre">group_overlap</span></code>) tepat <strong>0</strong> pada seluruh fold.</p></li>
+<li><p>Model dievaluasi secara menyeluruh menggunakan metrik <em>Accuracy</em>, <em>Balanced Accuracy</em>, <em>Macro Precision</em>, <em>Macro Recall</em>, <em>Macro F1-score</em>, dan <em>Confusion Matrix</em>.</p></li>
+<li><p>Aplikasi web Streamlit mampu menangkap audio mikrofon browser secara <em>in-memory</em> (tanpa menyimpan rekaman ke disk) dan berjalan dalam container Docker Compose pada port <code class="docutils literal notranslate"><span class="pre">8001:8080</span></code>.</p></li>
 </ol>
 </li>
 </ul>
@@ -540,7 +540,7 @@
   <div class="footer-item">
     
 <p class="component-author">
-By Tim Proyek Sains Data
+By Kelompok 1 — Mata Kuliah Penambangan Sains Data (PSD-A)
 </p>
 
   </div>

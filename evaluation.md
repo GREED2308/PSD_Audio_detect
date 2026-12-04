@@ -1,47 +1,64 @@
 # Evaluation — Evaluasi Performa Model
 
-Tahap *Evaluation* mengukur sejauh mana model Random Forest yang dibangun mampu mengenali pola kebisingan akustik secara akurat pada data independen yang belum pernah dilihat sebelumnya (*held-out test set*), serta menganalisis kontribusi fitur dan keterbatasan model.
+Tahap *Evaluation* mengukur performa model Random Forest menggunakan prediksi **out-of-fold (OOF)** dari **5-fold `StratifiedGroupKFold`** (`groups=source_student_id`). Dengan skema ini, seluruh **176 sampel bersih** mendapatkan prediksi dari model yang belum pernah melihat data dari kelompok sumber sampel tersebut.
 
-## 7.1 Hasil Evaluasi pada Held-out Test Set
+## 7.1 Ringkasan Metrik Evaluasi Keseluruhan (OOF)
 
-Pengujian model dilakukan pada partisi uji independen yang terdiri dari **34 sampel** (18 berisik dan 16 non-berisik) dari 6 kelompok sumber rekaman. Sebagai pembanding dasar (*benchmark*), digunakan model `DummyClassifier(strategy='most_frequent')` yang selalu memprediksi kelas mayoritas secara konstan.
+Berdasarkan `reports/evaluation_results.json` dan `TEST_RESULTS.txt`, hasil evaluasi *out-of-fold* secara keseluruhan adalah:
 
-Tabel perbandingan performa komprehensif disajikan berikut:
+| Metrik Evaluasi | Nilai |
+|---|---:|
+| **Accuracy** | **75,57%** (0,7557) |
+| **Balanced Accuracy** | **75,57%** (0,7557) |
+| **Macro Precision** | **75,57%** (0,7557) |
+| **Macro Recall** | **75,57%** (0,7557) |
+| **Macro F1-score** | **75,57%** (0,7557) |
 
-| Metrik Evaluasi | Model Random Forest | Baseline Mayoritas (*Dummy*) |
-|---|---:|---:|
-| **Accuracy** | **88,24%** (0,8824) | 47,06% (0,4706) |
-| **Balanced Accuracy** | **88,54%** (0,8854) | 50,00% (0,5000) |
-| **Macro Precision** | **88,54%** (0,8854) | 23,53% (0,2353) |
-| **Macro Recall** | **88,54%** (0,8854) | 50,00% (0,5000) |
-| **Macro F1-score** | **88,24%** (0,8824) | 32,00% (0,3200) |
-| *Best Inner Grouped-CV Macro F1* | 73,23% (0,7323) | - |
+Dari 176 sampel yang dievaluasi (`reports/oof_predictions.csv`), sebanyak **133 sampel** terklasifikasi benar dan **43 sampel** mengalami kesalahan prediksi.
 
-Model Random Forest membuktikan keunggulan yang sangat signifikan dibandingkan baseline mayoritas, dengan peningkatan akurasi dari 47,06% menjadi 88,24% dan Macro F1 dari 32,00% menjadi 88,24%.
+## 7.2 Performa per Fold
 
-## 7.2 Laporan Klasifikasi per Kelas (*Classification Report*)
+Performa model pada masing-masing dari 5 fold (`reports/grouped_cv_folds.csv`) menunjukkan variasi antar-kelompok sumber:
 
-Rincian metrik performa untuk masing-masing kelas target diuraikan pada tabel berikut:
+| Fold | Data Latih | Data Uji | Accuracy | Macro F1-score |
+|---:|---:|---:|---:|---:|
+| Fold 1 | 142 | 34 | 70,59% | 70,18% |
+| Fold 2 | 139 | 37 | 72,97% | 71,27% |
+| Fold 3 | 143 | 33 | 72,73% | 71,79% |
+| Fold 4 | 139 | 37 | **89,19%** | **89,18%** |
+| Fold 5 | 141 | 35 | 71,43% | 71,41% |
 
-| Kelas Target | Presisi (*Precision*) | *Recall* | *F1-score* | Jumlah Data Uji (*Support*) |
+```{figure} images/fold_accuracy.png
+---
+name: fig-fold-accuracy
+width: 75%
+align: center
+---
+Perbandingan nilai akurasi pada masing-masing fold validasi 5-fold `StratifiedGroupKFold`.
+```
+
+## 7.3 Laporan Klasifikasi per Kelas (*Classification Report*)
+
+Rincian performa untuk masing-masing kelas target dari prediksi *out-of-fold*:
+
+| Kelas Target | Precision | Recall | F1-score | Support |
 |---|---:|---:|---:|---:|
-| **Non-berisik** | 83,33% (0,8333) | 93,75% (0,9375) | 88,24% (0,8824) | 16 |
-| **Berisik** | 93,75% (0,9375) | 83,33% (0,8333) | 88,24% (0,8824) | 18 |
-| **Macro Average** | **88,54%** | **88,54%** | **88,24%** | **34** |
-| **Weighted Average** | **88,85%** | **88,24%** | **88,24%** | **34** |
+| **Non-berisik** (`non_berisik`) | 75,28% | 76,14% | 75,71% | 88 |
+| **Berisik** (`berisik`) | 75,86% | 75,00% | 75,43% | 88 |
+| **Macro Average** | **75,57%** | **75,57%** | **75,57%** | **176** |
+| **Weighted Average** | **75,57%** | **75,57%** | **75,57%** | **176** |
 
-- **Kelas Non-berisik**: Memiliki *recall* yang sangat tinggi (93,75%), menandakan bahwa model sangat handal dalam mengenali kondisi tenang dan jarang salah mendeteksi keheningan sebagai keramaian.
-- **Kelas Berisik**: Memiliki tingkat presisi tinggi (93,75%), yang berarti ketika model memprediksi status "Berisik", tingkat keyakinannya sangat akurat.
+Kedua kelas menunjukkan keseimbangan metrik yang merata pada kisaran ~75–76%.
 
-## 7.3 Analisis Matriks Konfusi (*Confusion Matrix*)
+## 7.4 Matriks Konfusi (*Confusion Matrix*)
 
-Matriks konfusi menyajikan perbandingan silang antara label aktual di lapangan dengan label hasil prediksi model (urutan baris dan kolom: `non_berisik`, `berisik`):
+Matriks konfusi OOF (urutan label: `non_berisik`, `berisik`):
 
 | Label Aktual \ Prediksi Model | Prediksi Non-berisik | Prediksi Berisik | Total Aktual |
 |---|---:|---:|---:|
-| **Aktual Non-berisik** | **15** (*True Negative*) | **1** (*False Positive*) | 16 |
-| **Aktual Berisik** | **3** (*False Negative*) | **15** (*True Positive*) | 18 |
-| **Total Prediksi** | 18 | 16 | 34 |
+| **Aktual Non-berisik** | **67** (*True Negative*) | **21** (*False Positive*) | 88 |
+| **Aktual Berisik** | **22** (*False Negative*) | **66** (*True Positive*) | 88 |
+| **Total Prediksi** | 89 | 87 | **176** |
 
 ```{figure} images/confusion_matrix.png
 ---
@@ -49,16 +66,25 @@ name: fig-confusion-matrix
 width: 75%
 align: center
 ---
-Matriks konfusi Random Forest pada *held-out test set* (34 sampel: 15 TN, 1 FP, 3 FN, 15 TP).
+Confusion Matrix 5-fold StratifiedGroupKFold Out-of-Fold (67 TN, 21 FP, 22 FN, 66 TP).
 ```
 
-Dari 34 data uji, model hanya melakukan 4 kesalahan klasifikasi:
-- 1 sampel non-berisik salah diprediksi sebagai berisik (*false positive*).
-- 3 sampel berisik salah diprediksi sebagai non-berisik (*false negative*).
+## 7.5 Tingkat Kepentingan Fitur (*Feature Importance*)
 
-## 7.4 Tingkat Kepentingan Fitur (*Feature Importance*)
+Berdasarkan `reports/feature_importance.csv` dari model final Random Forest, berikut adalah 10 fitur dengan kontribusi terbesar (*mean decrease in impurity*):
 
-Analisis kontribusi fitur dihitung berdasarkan penurunan ketidakmurnian Gini (*mean decrease in impurity*) pada seluruh pohon keputusan di dalam model Random Forest:
+| Peringkat | Nama Fitur | Nilai Importance |
+|---:|---|---:|
+| 1 | `rms_mean` | `0,2022` |
+| 2 | `mfcc_1_mean` | `0,1765` |
+| 3 | `mfcc_5_mean` | `0,0905` |
+| 4 | `mfcc_3_mean` | `0,0819` |
+| 5 | `mfcc_6_mean` | `0,0545` |
+| 6 | `mfcc_7_mean` | `0,0499` |
+| 7 | `zcr_mean` | `0,0455` |
+| 8 | `centroid_mean` | `0,0434` |
+| 9 | `mfcc_9_mean` | `0,0414` |
+| 10 | `mfcc_11_mean` | `0,0365` |
 
 ```{figure} images/feature_importance.png
 ---
@@ -66,18 +92,11 @@ name: fig-feature-importance
 width: 85%
 align: center
 ---
-Tingkat kepentingan 32 fitur akustik pada model Random Forest. Statistik koefisien MFCC dan energi RMS mendominasi pemisahan percabangan pohon.
+Sepuluh fitur dengan nilai *Feature Importance* tertinggi pada model Random Forest.
 ```
 
-Berdasarkan berkas `reports/feature_importance.csv`, fitur-fitur yang menduduki peringkat teratas antara lain:
-- **`rms_mean`** dan **`rms_std`**: Menjadi pembeda primer tingkat energi amplitudo.
-- **`mfcc_01_mean`**, **`mfcc_02_mean`**, dan **`mfcc_03_mean`**: Menangkap kontur selubung spektral frekuensi rendah hingga menengah.
-- **`spectral_centroid_mean`**: Memberikan informasi bobot frekuensi tinggi yang membedakan desis kebisingan dengan keheningan ruangan.
+## 7.6 Keterbatasan Evaluasi
 
-## 7.5 Keterbatasan Evaluasi (*Evaluation Limitations*)
-
-Dalam menafsirkan capaian metrik di atas, terdapat beberapa keterbatasan metodologis yang harus diperhatikan secara jujur:
-1. **Ukuran Data Uji**: Partisi data uji hanya mencakup 34 sampel dari 6 kelompok sumber. Jumlah ini relatif terbatas sehingga satu kesalahan klasifikasi memiliki bobot persentase sebesar ~2,94%.
-2. **Kesenjangan Metrik (*Metric Gap*)**: Nilai Macro F1 pada validasi silang internal adalah 73,23%, sedangkan pada held-out test set mencapai 88,24%. Perbedaan ini menunjukkan bahwa performa model cukup sensitif terhadap kelompok sumber rekaman yang dialokasikan.
-3. **Validasi Semantik Label**: Label target berasal langsung dari pengelompokan folder oleh mahasiswa pengunggah (`berisik` dan `non_berisik`) dan **belum diverifikasi secara manual satu per satu** oleh ahli akustik. Evaluasi ini mengukur tingkat keselarasan (*agreement*) model terhadap label sumber, bukan kebenaran absolut semantik audio.
-4. **Generalisasi ke Kondisi Nyata**: Dataset berasal dari lingkungan mahasiswa perkuliahan tertentu dan belum tentu mewakili seluruh ragam kebisingan industri, lalu lintas ekstrem, atau akustik ruangan khusus lainnya.
+1. **Label Belum Diverifikasi Manual Seluruhnya**: Evaluasi mengukur kesesuaian prediksi model terhadap label folder sumber yang diberikan kelas, bukan *ground-truth* semantik yang telah diaudit satu per satu secara manual.
+2. **Satu Konflik Lintas-Kelas Dikeluarkan**: Dua berkas identik milik `24-034` yang memiliki label berlawanan dikeluarkan sementara sampai label aslinya terkonfirmasi.
+3. **Perbedaan Durasi Training vs Live**: Audio pelatihan berdurasi panjang (~30 detik), sedangkan inferensi mikrofon langsung menggunakan jendela bergulir yang lebih pendek (default 10 detik) dan bergantung pada kualitas perangkat mikrofon serta akustik ruangan.

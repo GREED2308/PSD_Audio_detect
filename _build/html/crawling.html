@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Crawling Data — Proses Pengumpulan Data Audio &#8212; Sistem Klasifikasi Audio Berisik dan Non-berisik</title>
+    <title>Crawling Data — Proses Pengumpulan Data Audio &#8212; PSD Audio Detect — Klasifikasi Audio Berisik dan Non-berisik</title>
   
   
   
@@ -34,7 +34,7 @@
     <link rel="stylesheet" type="text/css" href="_static/styles/sphinx-book-theme.css?v=3c74b3bc" />
     <link rel="stylesheet" type="text/css" href="_static/togglebutton.css?v=9c3e77be" />
     <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
-    <link rel="stylesheet" type="text/css" href="_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css?v=8cd3d715" />
+    <link rel="stylesheet" type="text/css" href="_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
     <link rel="stylesheet" type="text/css" href="_static/sphinx-thebe.css?v=4fa983c6" />
     <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=95c83b7e" />
   
@@ -197,8 +197,8 @@
       
     
     
-    <img src="_static/feature_importance.png" class="logo__image only-light" alt="Sistem Klasifikasi Audio Berisik dan Non-berisik - Home"/>
-    <img src="_static/feature_importance.png" class="logo__image only-dark pst-js-only" alt="Sistem Klasifikasi Audio Berisik dan Non-berisik - Home"/>
+    <img src="_static/feature_importance.png" class="logo__image only-light" alt="PSD Audio Detect — Klasifikasi Audio Berisik dan Non-berisik - Home"/>
+    <img src="_static/feature_importance.png" class="logo__image only-dark pst-js-only" alt="PSD Audio Detect — Klasifikasi Audio Berisik dan Non-berisik - Home"/>
   
   
 </a></div>
@@ -390,8 +390,8 @@
             <nav aria-label="Page">
                 <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#sumber-dan-mekanisme-pengumpulan-data">3.1 Sumber dan Mekanisme Pengumpulan Data</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#karakteristik-lingkungan-audio-yang-dikumpulkan">3.2 Karakteristik Lingkungan Audio yang Dikumpulkan</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#struktur-penyimpanan-data-mentah">3.3 Struktur Penyimpanan Data Mentah</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#karakteristik-lingkungan-audio">3.2 Karakteristik Lingkungan Audio</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#struktur-penamaan-dan-pengelolaan-arsip">3.3 Struktur Penamaan dan Pengelolaan Arsip</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#audit-integritas-data-mentah">3.4 Audit Integritas Data Mentah</a></li>
 </ul>
             </nav>
@@ -406,54 +406,51 @@
                   
   <section class="tex2jax_ignore mathjax_ignore" id="crawling-data-proses-pengumpulan-data-audio">
 <h1>Crawling Data — Proses Pengumpulan Data Audio<a class="headerlink" href="#crawling-data-proses-pengumpulan-data-audio" title="Link to this heading">#</a></h1>
-<p>Bab ini mendokumentasikan prosedur pengumpulan dan perolehan data (<em>data acquisition/crawling</em>) yang menjadi fondasi empiris dalam proyek klasifikasi audio ini.</p>
+<p>Bab ini mendokumentasikan prosedur pengumpulan data (<em>data acquisition</em>) yang menjadi dasar empiris dalam proyek <strong>PSD Audio Detect</strong>.</p>
 <section id="sumber-dan-mekanisme-pengumpulan-data">
 <h2>3.1 Sumber dan Mekanisme Pengumpulan Data<a class="headerlink" href="#sumber-dan-mekanisme-pengumpulan-data" title="Link to this heading">#</a></h2>
-<p>Data audio dalam penelitian ini tidak diambil menggunakan teknik <em>web scraping</em> otomatis berbasis bot, melainkan dihimpun secara terkoordinasi melalui kontribusi mahasiswa peserta mata kuliah Proyek Sains Data (PSD):</p>
+<p>Data audio dalam proyek ini dihimpun secara kolaboratif melalui kontribusi mahasiswa peserta mata kuliah <strong>Penambangan Sains Data (PSD-A)</strong>, bukan melalui <em>web scraping</em> otomatis:</p>
 <ul class="simple">
-<li><p><strong>Penyedia Dataset</strong>: Mahasiswa kelas Proyek Sains Data — daftar nama kontributor, NIM, dan rincian pembagian kelompok: [perlu diisi kelompok].</p></li>
-<li><p><strong>Kanal Pengumpulan Data</strong>: Dua berkas arsip terkompresi (<code class="docutils literal notranslate"><span class="pre">berisik.zip</span></code> dan <code class="docutils literal notranslate"><span class="pre">non-berisik.zip</span></code>) yang dibagikan melalui Google Drive kelas: tautan folder/URL Google Drive: [perlu diisi kelompok].</p></li>
-<li><p><strong>Instrumen Perekaman</strong>: Perekaman dilakukan secara mandiri oleh masing-masing kontributor menggunakan perangkat mikrofon ponsel pintar (<em>smartphone</em>) atau laptop pribadi dalam variasi kondisi lingkungan sehari-hari.</p></li>
+<li><p><strong>Penyedia Dataset</strong>: Kontributor mahasiswa kelas PSD-A sebanyak <strong>35 ID sumber perekam</strong> (<code class="docutils literal notranslate"><span class="pre">student_id</span></code>) yang teridentifikasi pada <code class="docutils literal notranslate"><span class="pre">data/dataset_manifest.csv</span></code>.</p></li>
+<li><p><strong>Kanal Distribusi</strong>: Dua arsip audio MP3 terkompresi untuk kategori <code class="docutils literal notranslate"><span class="pre">berisik</span></code> (100 berkas) dan <code class="docutils literal notranslate"><span class="pre">non_berisik</span></code> (100 berkas) beserta tabel fitur <code class="docutils literal notranslate"><span class="pre">data/dataset_fitur_suara_original.csv</span></code> yang dibagikan untuk keperluan tugas proyek kelas.</p></li>
+<li><p><strong>Instrumen Perekaman</strong>: Rekaman suara lingkungan diambil menggunakan perangkat mikrofon ponsel pintar atau laptop masing-masing kontributor dalam beragam kondisi sehari-hari.</p></li>
 </ul>
 </section>
-<section id="karakteristik-lingkungan-audio-yang-dikumpulkan">
-<h2>3.2 Karakteristik Lingkungan Audio yang Dikumpulkan<a class="headerlink" href="#karakteristik-lingkungan-audio-yang-dikumpulkan" title="Link to this heading">#</a></h2>
-<p>Pengumpulan sampel audio ditujukan untuk mencakup dua kondisi akustik yang kontras:</p>
+<section id="karakteristik-lingkungan-audio">
+<h2>3.2 Karakteristik Lingkungan Audio<a class="headerlink" href="#karakteristik-lingkungan-audio" title="Link to this heading">#</a></h2>
+<p>Pengumpulan sampel audio mencakup dua kondisi akustik utama:</p>
 <ol class="arabic simple">
 <li><p><strong>Kategori Berisik (<code class="docutils literal notranslate"><span class="pre">berisik</span></code>)</strong>:</p>
 <ul class="simple">
-<li><p>Sampel merekam kondisi ruang dengan intensitas energi suara tinggi atau polusi akustik yang nyata.</p></li>
-<li><p>Sumber kebisingan mencakup: lalu lintas kendaraan bermotor di tepi jalan raya, keramaian interaksi manusia di area publik (kafetaria, kantin, stasiun, ruang keluarga), dengung mesin pendingin ruangan (AC) atau kipas angin dari jarak dekat, serta kebisingan peralatan mekanik dan musik latar dengan volume dominan.</p></li>
+<li><p>Rekaman kondisi ruang dengan intensitas suara tinggi atau gangguan kebisingan nyata, seperti keramaian aktivitas manusia, lalu lintas kendaraan, dengung peralatan/kipas/AC, maupun suara latar dominan lainnya.</p></li>
 </ul>
 </li>
 <li><p><strong>Kategori Non-berisik (<code class="docutils literal notranslate"><span class="pre">non_berisik</span></code>)</strong>:</p>
 <ul class="simple">
-<li><p>Sampel merekam kondisi lingkungan yang tenang dan minim interferensi suara berenergi tinggi.</p></li>
-<li><p>Sumber lingkungan mencakup: kamar tidur tertutup pada malam hari, ruang belajar mandiri atau perpustakaan sunyi, suasana hening pedesaan tanpa deru mesin, serta rekaman latar belakang (<em>ambient background noise</em>) dengan tingkat amplitudo minimal.</p></li>
+<li><p>Rekaman kondisi lingkungan yang relatif tenang atau minim interferensi kebisingan tinggi, seperti ruangan tertutup yang hening, suasana belajar mandiri, maupun latar belakang sunyi dengan amplitudo rendah.</p></li>
 </ul>
 </li>
 </ol>
 </section>
-<section id="struktur-penyimpanan-data-mentah">
-<h2>3.3 Struktur Penyimpanan Data Mentah<a class="headerlink" href="#struktur-penyimpanan-data-mentah" title="Link to this heading">#</a></h2>
-<p>Seluruh berkas audio yang diunduh dari arsip Google Drive diekstraksi ke direktori penyimpanan data mentah lokal (<code class="docutils literal notranslate"><span class="pre">data/raw/</span></code>) tanpa dilakukan manipulasi awal:</p>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>data/raw/
-├── berisik/
-│   ├── [kode_sumber] berisik [indeks].mp3
-│   └── ...
-└── non-berisik/
-    ├── [kode_sumber] non-berisik [indeks].mp3
-    └── ...
+<section id="struktur-penamaan-dan-pengelolaan-arsip">
+<h2>3.3 Struktur Penamaan dan Pengelolaan Arsip<a class="headerlink" href="#struktur-penamaan-dan-pengelolaan-arsip" title="Link to this heading">#</a></h2>
+<p>Berkas audio mentah ditempatkan secara lokal pada direktori <code class="docutils literal notranslate"><span class="pre">data/raw/</span></code> (tidak diunggah ke repositori GitHub melalui <code class="docutils literal notranslate"><span class="pre">.gitignore</span></code> guna menjaga ukuran repositori tetap ringan), sedangkan katalog audit dan fitur tersimpan di folder <code class="docutils literal notranslate"><span class="pre">data/</span></code>:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>data/
+├── dataset_fitur_suara_original.csv   # 200 baris, 16 fitur numerik + label awal
+├── dataset_manifest.csv               # Pemetaan nama file, class_folder, student_id, sha256
+├── duplicate_audit.csv                # Daftar 18 kelompok duplikat &amp; konflik SHA-256
+├── dataset_audit_summary.json         # Ringkasan kuantitatif hasil audit dataset
+└── features_model.csv                 # 176 sampel bersih siap latih (88 berisik, 88 non_berisik)
 </pre></div>
 </div>
-<p>Format penamaan berkas umumnya mencantumkan identitas pengunggah berupa kode mahasiswa (misalnya <code class="docutils literal notranslate"><span class="pre">24-034</span></code>) diikuti label kelas dan nomor urut rekaman. Informasi kode pengunggah ini sangat berharga karena nantinya dimanfaatkan untuk memetakan kelompok sumber rekaman (<em>source group</em>) demi mencegah kebocoran data (<em>data leakage</em>).</p>
+<p>Format penamaan berkas pada umumnya menyertakan kode identitas mahasiswa di bagian awal nama file (misalnya <code class="docutils literal notranslate"><span class="pre">24-034</span></code>, <code class="docutils literal notranslate"><span class="pre">24-078</span></code>, <code class="docutils literal notranslate"><span class="pre">24-123</span></code>). Informasi <code class="docutils literal notranslate"><span class="pre">student_id</span></code> ini diekstrak ke dalam <code class="docutils literal notranslate"><span class="pre">dataset_manifest.csv</span></code> dan kolom <code class="docutils literal notranslate"><span class="pre">source_student_id</span></code> agar nantinya dapat dijadikan pengelompokan (<em>grouping</em>) saat validasi silang.</p>
 </section>
 <section id="audit-integritas-data-mentah">
 <h2>3.4 Audit Integritas Data Mentah<a class="headerlink" href="#audit-integritas-data-mentah" title="Link to this heading">#</a></h2>
-<p>Sebelum data diproses ke tahap pembersihan dan ekstraksi fitur, dilakukan serangkaian pengujian integritas awal:</p>
+<p>Sebelum pemodelan, seluruh 200 berkas diverifikasi melalui dua pemeriksaan:</p>
 <ol class="arabic simple">
-<li><p><strong>Verifikasi Keterbacaan Berkas</strong>: Pengujian pembacaan <em>header</em> dan decoding awal untuk memastikan seluruh berkas dapat didekode tanpa korupsi biner (<em>corrupted files</em>). Seluruh 207 berkas dinyatakan lolos uji decoding.</p></li>
-<li><p><strong>Pencatatan Fingerprint SHA-256</strong>: Setiap berkas dihitung nilai intisari SHA-256 miliknya guna membangun basis data katalog unik (<em>fingerprint manifest</em>), mempermudah deteksi berkas identik, serta mendokumentasikan asal-usul data secara akuntabel.</p></li>
+<li><p><strong>Pencocokan Berkas dengan Tabel CSV</strong>: Memastikan seluruh 200 baris di <code class="docutils literal notranslate"><span class="pre">dataset_fitur_suara_original.csv</span></code> memiliki pasangan berkas MP3 yang valid di dalam arsip kelas.</p></li>
+<li><p><strong>Pencatatan Fingerprint SHA-256</strong>: Menghitung hash SHA-256 tiap berkas untuk mendeteksi duplikasi biner antar-berkas dan mencegah konflik label masuk ke pelatihan model.</p></li>
 </ol>
 </section>
 </section>
@@ -525,8 +522,8 @@
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#sumber-dan-mekanisme-pengumpulan-data">3.1 Sumber dan Mekanisme Pengumpulan Data</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#karakteristik-lingkungan-audio-yang-dikumpulkan">3.2 Karakteristik Lingkungan Audio yang Dikumpulkan</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#struktur-penyimpanan-data-mentah">3.3 Struktur Penyimpanan Data Mentah</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#karakteristik-lingkungan-audio">3.2 Karakteristik Lingkungan Audio</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#struktur-penamaan-dan-pengelolaan-arsip">3.3 Struktur Penamaan dan Pengelolaan Arsip</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#audit-integritas-data-mentah">3.4 Audit Integritas Data Mentah</a></li>
 </ul>
   </nav></div>
@@ -542,7 +539,7 @@
   <div class="footer-item">
     
 <p class="component-author">
-By Tim Proyek Sains Data
+By Kelompok 1 — Mata Kuliah Penambangan Sains Data (PSD-A)
 </p>
 
   </div>

@@ -1,11 +1,11 @@
 # Book settings
 # Learn more at https://jupyterbook.org/customize/config.html
 
-title: Sistem Klasifikasi Audio Berisik dan Non-berisik
-author: Tim Proyek Sains Data
+title: PSD Audio Detect — Klasifikasi Audio Berisik dan Non-berisik
+author: Kelompok 1 — Mata Kuliah Penambangan Sains Data (PSD-A)
 logo: images/feature_importance.png
 
-# Setelan eksekusi notebook: 'off' agar build tidak menjalankan ulang notebook (tidak butuh dataset/model/mikrofon)
+# Setelan eksekusi notebook: 'off' agar build tidak menjalankan ulang notebook
 execute:
   execute_notebooks: 'off'
 
@@ -28,11 +28,18 @@ repository:
 html:
   use_issues_button: false
   use_repository_button: true
+  home_page_in_navbar: true
 
-# Konfigurasi Sphinx untuk mengabaikan file laporan internal dan README non-buku
+# Konfigurasi Sphinx untuk mengabaikan file laporan internal dan dokumen non-buku
 sphinx:
   config:
     exclude_patterns:
+      - README.md
       - README_DEPLOYMENT.md
+      - DOCKER_GUIDE.md
+      - LAPORAN_PSD.md
       - reports/**
-
+      - notebooks/**
+      - .venv/**
+      - venv/**
+      - env/**

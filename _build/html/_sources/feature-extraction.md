@@ -1,31 +1,30 @@
 # Feature Extraction — Ekstraksi Fitur dari Sinyal Audio
 
-Tahap *Feature Extraction* mengubah gelombang sinyal audio digital satu dimensi yang memiliki panjang bervariasi menjadi representasi vektor numerik berdimensi tetap (*feature vector*) yang dapat diproses oleh algoritma pembelajaran mesin tabular.
+Tahap *Feature Extraction* mengubah gelombang sinyal audio digital berdurasi variabel menjadi vektor angka berdimensi tetap (*feature vector*) agar dapat diproses oleh algoritma Random Forest.
 
-## 5.1 Rincian 32 Fitur Akustik
+## 5.1 Rincian 16 Fitur Akustik (*Mean Only*)
 
-Setiap berkas audio yang telah distandardisasi diekstraksi menjadi tepat **32 fitur numerik** menggunakan pustaka Librosa {cite}`librosa2020`. Fitur-fitur ini mengacu pada silabus perkuliahan {cite}`audiohackmd` dan mencakup empat kelompok representasi akustik:
+Setiap sinyal audio yang telah distandardisasi menjadi **mono 22.050 Hz** diekstraksi menjadi tepat **16 fitur statistik rata-rata (*mean*)** menggunakan pustaka Librosa {cite}`librosa2020`. Pemilihan 16 fitur ini disesuaikan dengan kolom pada dataset awal `data/dataset_fitur_suara_original.csv` agar pipeline pelatihan dan inferensi mikrofon langsung konsisten 100%:
 
-| Kelompok Fitur | Deskripsi Matematis & Akustik | Agregasi Statistik | Jumlah Fitur |
+| Kelompok Fitur | Deskripsi Akustik | Agregasi | Jumlah Fitur |
 |---|---|---|---:|
-| **Root Mean Square (RMS)** | Mengukur magnitudo energi atau daya efektif rata-rata dari gelombang sinyal audio. Suara berisik umumnya memiliki nilai rata-rata RMS yang jauh lebih tinggi dibandingkan suara tenang. | *Mean* dan *Standard Deviation* | 2 |
-| **Spectral Centroid** | Menunjukkan titik pusat massa (frekuensi berbobot) dari spektrum daya sinyal. Sering diasosiasikan dengan tingkat kecerahan (*brightness*) atau ketajaman suara. | *Mean* dan *Standard Deviation* | 2 |
-| **Zero-Crossing Rate (ZCR)** | Menghitung laju perubahan tanda amplitudo sinyal yang melintasi sumbu nol per detik. ZCR tinggi mengindikasikan keberadaan komponen derau berfrekuensi tinggi (*high-frequency noise*) atau desis. | *Mean* dan *Standard Deviation* | 2 |
-| **Mel-Frequency Cepstral Coefficients (MFCC 1–13)** | Tiga belas koefisien cepstral yang memetakan spektrum daya ke dalam skala Mel non-linear sesuai karakteristik respons koklea telinga manusia. | *Mean* dan *Standard Deviation* untuk masing-masing koefisien 1–13 | 26 |
-| **Total Vektor Fitur** | | | **32** |
+| **Root Mean Square (`rms_mean`)** | Mengukur rata-rata energi atau amplitudo efektif gelombang suara. Suara berisik cenderung memiliki energi rata-rata lebih besar dibanding kondisi hening. | *Mean* | 1 |
+| **Spectral Centroid (`centroid_mean`)** | Menunjukkan pusat massa spektrum frekuensi sinyal (menggambarkan tingkat kecerahan atau ketajaman suara). | *Mean* | 1 |
+| **Zero-Crossing Rate (`zcr_mean`)** | Mengukur rata-rata laju perubahan tanda amplitudo yang melintasi titik nol; sensitif terhadap komponen frekuensi tinggi atau desis. | *Mean* | 1 |
+| **MFCC 1–13 (`mfcc_1_mean` s.d. `mfcc_13_mean`)** | Tiga belas koefisien Mel-Frequency Cepstral yang merepresentasikan selubung spektral pada skala Mel sesuai respons pendengaran manusia. | *Mean* tiap koefisien 1–13 | 13 |
+| **Total Vektor Fitur** | | | **16** |
 
-> **Catatan Klarifikasi**: Pada dokumen materi kuliah awal, terdapat penyebutan angka 40 fitur pada contoh data dummy. Namun, implementasi teknis dan fungsi ekstraksi resmi yang disepakati dan diuji menghasilkan tepat 32 fitur numerik.
+Urutan fitur baku (`FEATURE_NAMES`) di `src/audio_features.py` dan `train_model.py`:
+1. `rms_mean`
+2. `centroid_mean`
+3. `zcr_mean`
+4. `mfcc_1_mean` hingga `mfcc_13_mean`
 
-Daftar nama fitur selengkapnya adalah sebagai berikut:
-1. `rms_mean`, `rms_std`
-2. `spectral_centroid_mean`, `spectral_centroid_std`
-3. `zcr_mean`, `zcr_std`
-4. Koefisien *mean*: `mfcc_01_mean` hingga `mfcc_13_mean` (13 fitur)
-5. Koefisien *std*: `mfcc_01_std` hingga `mfcc_13_std` (13 fitur)
+## 5.2 Analisis Distribusi Fitur `rms_mean`
 
-## 5.2 Analisis Distribusi Fitur RMS
-
-Fitur energi RMS merupakan salah satu pembeda paling kuat antara audio berisik dan non-berisik. Grafik distribusi nilai rata-rata RMS (*mean RMS*) pada dataset disajikan pada gambar berikut:
+Fitur energi `rms_mean` menjadi pembeda terkuat antara kelas `berisik` dan `non_berisik` (nilai *feature importance* tertinggi sebesar `0,2022`). Pada 176 sampel bersih:
+- Kelas **Berisik** ($n=88$) memiliki rata-rata `rms_mean = 0,0884` (median `0,0792`).
+- Kelas **Non-berisik** ($n=88$) memiliki rata-rata `rms_mean = 0,0316` (median `0,0196`).
 
 ```{figure} images/rms_distribution.png
 ---
@@ -33,63 +32,56 @@ name: fig-rms-dist
 width: 80%
 align: center
 ---
-Distribusi nilai rata-rata RMS (*mean RMS*) antara kategori berisik dan non-berisik. Kategori berisik memiliki kecenderungan nilai energi yang jauh lebih tinggi dan menyebar.
+Distribusi nilai `rms_mean` pada 176 sampel bersih (`berisik` vs `non_berisik`).
 ```
 
-Kendati nilai energi RMS memberikan kontribusi separasi yang signifikan, terdapat area tumpang-tindih (*overlap*) pada tingkat energi menengah (misalnya suara bisikan keras atau desis mesin halus). Oleh karena itu, pengklasifikasian tidak dapat hanya mengandalkan fitur tunggal RMS, melainkan membutuhkan kombinasi dari keseluruhan 32 fitur akustik dalam ruang multidimensi.
+Meskipun `rms_mean` memberikan pemisahan yang kuat, masih terdapat tumpang-tindih (*overlap*) pada rentang energi menengah. Karena itu, klasifikasi menggabungkan seluruh 16 fitur akustik secara bersamaan.
 
 ## 5.3 Implementasi Kode Ekstraksi Fitur (`src/audio_features.py`)
 
-Kutipan kode statis berikut diambil langsung dari modul `src/audio_features.py` sebagai implementasi baku ekstraksi data:
+Berikut adalah implementasi lengkap pada modul `src/audio_features.py` yang digunakan oleh aplikasi Streamlit untuk mengekstrak 16 fitur secara langsung (*real-time*) maupun dari berkas audio:
 
 ```python
-"""Reusable preprocessing and 32-feature extraction for PSD audio classifier.
+"""16-feature audio preprocessing for the PSD live classifier.
 
-Feature definition follows the course HackMD: RMS (mean/std), spectral centroid
-(mean/std), zero-crossing rate (mean/std), and MFCC 1..13 (mean/std).
-Input audio is decoded to mono 16 kHz. Silence is retained intentionally because
-background silence/noise may be informative for the berisik/non-berisik task.
+Feature order matches dataset/dataset_fitur_suara_original.csv:
+RMS mean, Spectral Centroid mean, ZCR mean, then MFCC 1..13 means.
+The dataset CSV values were checked against Librosa using its default 22,050 Hz
+sample rate; the live microphone is resampled to the same rate.
 """
 from __future__ import annotations
 
 import io
 import subprocess
 from pathlib import Path
-from typing import Iterable
 
 import librosa
 import numpy as np
 import soundfile as sf
 
-SAMPLE_RATE = 16_000
+SAMPLE_RATE = 22_050
 N_MFCC = 13
+
 FEATURE_NAMES = [
-    "rms_mean", "rms_std",
-    "spectral_centroid_mean", "spectral_centroid_std",
-    "zcr_mean", "zcr_std",
-] + [f"mfcc_{i:02d}_mean" for i in range(1, N_MFCC + 1)] + [
-    f"mfcc_{i:02d}_std" for i in range(1, N_MFCC + 1)
-]
-assert len(FEATURE_NAMES) == 32
+    "rms_mean",
+    "centroid_mean",
+    "zcr_mean",
+] + [f"mfcc_{i}_mean" for i in range(1, N_MFCC + 1)]
+
+assert len(FEATURE_NAMES) == 16
 
 
 def load_audio(path: str | Path, sr: int = SAMPLE_RATE) -> tuple[np.ndarray, int]:
-    """Load any FFmpeg-readable audio path as mono float audio at the target SR.
-
-    Librosa is attempted first. If the file is mislabeled or an AAC-in-MP3 wrapper
-    is not accepted by the active decoder, FFmpeg is used as a fallback.
-    """
+    """Load an audio file as mono float32 at sr Hz."""
     path = str(path)
     first_error: Exception | None = None
     try:
-        y, actual_sr = librosa.load(path, sr=sr, mono=True)
-        if y is not None and len(y):
-            y = np.asarray(y, dtype=np.float32)
-            if not np.isfinite(y).all():
-                raise ValueError("Audio contains NaN or infinite samples")
-            return y, sr
-        raise ValueError("Empty audio signal")
-    except Exception as exc:  # try robust decoder below
+        y, _ = librosa.load(path, sr=sr, mono=True)
+        y = np.asarray(y, dtype=np.float32)
+        if y.size == 0 or not np.isfinite(y).all():
+            raise ValueError("Audio kosong atau mengandung nilai non-finite")
+        return y, sr
+    except Exception as exc:
         first_error = exc
 
     command = [
@@ -99,62 +91,62 @@ def load_audio(path: str | Path, sr: int = SAMPLE_RATE) -> tuple[np.ndarray, int
     try:
         result = subprocess.run(command, check=True, capture_output=True, timeout=120)
         y, actual_sr = sf.read(io.BytesIO(result.stdout), dtype="float32", always_2d=False)
-        if y is None or len(y) == 0:
-            raise ValueError("FFmpeg returned empty audio")
+        if y.size == 0:
+            raise ValueError("FFmpeg menghasilkan audio kosong")
         if y.ndim == 2:
             y = y.mean(axis=1)
         if actual_sr != sr:
             y = librosa.resample(y.astype(np.float32), orig_sr=actual_sr, target_sr=sr)
         y = np.asarray(y, dtype=np.float32)
         if not np.isfinite(y).all():
-            raise ValueError("Decoded audio contains NaN or infinite samples")
+            raise ValueError("Audio mengandung nilai non-finite")
         return y, sr
     except Exception as fallback_error:
         raise RuntimeError(
-            f"Tidak dapat membaca audio '{Path(path).name}'. "
-            f"Librosa: {first_error}; FFmpeg fallback: {fallback_error}. "
-            "Pastikan file audio valid dan FFmpeg terpasang."
+            f"Gagal membaca audio {Path(path).name}. "
+            f"Librosa: {first_error}; FFmpeg: {fallback_error}"
         ) from fallback_error
 
 
 def extract_feature_vector(y: np.ndarray, sr: int = SAMPLE_RATE) -> np.ndarray:
-    """Convert a waveform to one finite vector with exactly 32 numeric features."""
+    """Return exactly 16 mean features in the same order as the training CSV."""
     y = np.asarray(y, dtype=np.float32).reshape(-1)
     if y.size == 0:
         raise ValueError("Audio kosong")
     if not np.isfinite(y).all():
         raise ValueError("Audio mengandung nilai non-finite")
-    # RMS, centroid and ZCR use the whole recording. We intentionally do not
-    # remove silent frames so the model can learn relevant background context.
+    if sr != SAMPLE_RATE:
+        y = librosa.resample(y, orig_sr=sr, target_sr=SAMPLE_RATE)
+        sr = SAMPLE_RATE
+
     rms = librosa.feature.rms(y=y)[0]
     centroid = librosa.feature.spectral_centroid(y=y, sr=sr)[0]
     zcr = librosa.feature.zero_crossing_rate(y=y)[0]
     mfcc = librosa.feature.mfcc(y=y, sr=sr, n_mfcc=N_MFCC)
 
-    values: list[float] = [
-        float(np.mean(rms)), float(np.std(rms)),
-        float(np.mean(centroid)), float(np.std(centroid)),
-        float(np.mean(zcr)), float(np.std(zcr)),
+    values = [
+        float(np.mean(rms)),
+        float(np.mean(centroid)),
+        float(np.mean(zcr)),
     ]
     values.extend(np.mean(mfcc, axis=1).astype(float).tolist())
-    values.extend(np.std(mfcc, axis=1).astype(float).tolist())
+
     vector = np.asarray(values, dtype=np.float64)
     if vector.size != len(FEATURE_NAMES):
-        raise RuntimeError(f"Diharapkan 32 fitur, diperoleh {vector.size}")
+        raise RuntimeError(f"Diharapkan 16 fitur, diperoleh {vector.size}")
     if not np.isfinite(vector).all():
         raise ValueError("Ekstraksi menghasilkan fitur non-finite")
     return vector
 
 
 def extract_features(path: str | Path) -> np.ndarray:
-    """Convenience API used by training scripts, CLI, and Streamlit app."""
     y, sr = load_audio(path, SAMPLE_RATE)
     return extract_feature_vector(y, sr)
 ```
 
 ## 5.4 Matriks Modeling Akhir
 
-Setelah ekstraksi 32 fitur dijalankan pada seluruh data yang telah dibersihkan, diperoleh matriks tabular dengan dimensi $183 \times 32$:
-- **Jumlah Sampel**: 183 rekaman unik (92 berisik dan 91 non-berisik).
-- **Jumlah Fitur**: 32 kolom numerik kontinu.
-- **Integritas Numerik**: Tidak ditemukan satupun nilai *missing* (NaN), tak-hingga (Inf), ataupun kegagalan konversi tipe data.
+Setelah seluruh tahapan persiapan data dan verifikasi fitur selesai, diperoleh matriks tabular `data/features_model.csv` berdimensi **$176 \times 16$**:
+- **Jumlah Sampel**: **176** rekaman unik (`88 berisik` dan `88 non_berisik`).
+- **Jumlah Fitur**: **16** kolom numerik kontinu.
+- **Integritas Numerik**: Tidak terdapat nilai kosong (`NaN`) ataupun non-finite.

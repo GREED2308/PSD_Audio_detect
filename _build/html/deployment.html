@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Deployment — Sistem Inferensi Aplikasi Web Streamlit &#8212; Sistem Klasifikasi Audio Berisik dan Non-berisik</title>
+    <title>Deployment — Sistem Inferensi Aplikasi Web Streamlit &amp; Docker &#8212; PSD Audio Detect — Klasifikasi Audio Berisik dan Non-berisik</title>
   
   
   
@@ -34,7 +34,7 @@
     <link rel="stylesheet" type="text/css" href="_static/styles/sphinx-book-theme.css?v=3c74b3bc" />
     <link rel="stylesheet" type="text/css" href="_static/togglebutton.css?v=9c3e77be" />
     <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
-    <link rel="stylesheet" type="text/css" href="_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css?v=8cd3d715" />
+    <link rel="stylesheet" type="text/css" href="_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
     <link rel="stylesheet" type="text/css" href="_static/sphinx-thebe.css?v=4fa983c6" />
     <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=95c83b7e" />
   
@@ -197,8 +197,8 @@
       
     
     
-    <img src="_static/feature_importance.png" class="logo__image only-light" alt="Sistem Klasifikasi Audio Berisik dan Non-berisik - Home"/>
-    <img src="_static/feature_importance.png" class="logo__image only-dark pst-js-only" alt="Sistem Klasifikasi Audio Berisik dan Non-berisik - Home"/>
+    <img src="_static/feature_importance.png" class="logo__image only-light" alt="PSD Audio Detect — Klasifikasi Audio Berisik dan Non-berisik - Home"/>
+    <img src="_static/feature_importance.png" class="logo__image only-dark pst-js-only" alt="PSD Audio Detect — Klasifikasi Audio Berisik dan Non-berisik - Home"/>
   
   
 </a></div>
@@ -379,7 +379,7 @@
               
 
 <div id="jb-print-docs-body" class="onlyprint">
-    <h1>Deployment — Sistem Inferensi Aplikasi Web Streamlit</h1>
+    <h1>Deployment — Sistem Inferensi Aplikasi Web Streamlit & Docker</h1>
     <!-- Table of contents -->
     <div id="print-main-content">
         <div id="jb-print-toc">
@@ -390,11 +390,14 @@
             <nav aria-label="Page">
                 <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#arsitektur-aplikasi-web-streamlit-dan-webrtc">8.1 Arsitektur Aplikasi Web Streamlit dan WebRTC</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#antarmuka-pengguna-dan-pengaturan-sidebar">8.2 Antarmuka Pengguna dan Pengaturan Sidebar</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#visualizer-gelombang-suara-live-waveform-equalizer">8.3 Visualizer Gelombang Suara (<em>Live Waveform &amp; Equalizer</em>)</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#panduan-menjalankan-aplikasi-di-cachyos-linux">8.4 Panduan Menjalankan Aplikasi di CachyOS / Linux</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pemecahan-masalah-mikrofon-jaringan-troubleshooting">8.5 Pemecahan Masalah Mikrofon &amp; Jaringan (<em>Troubleshooting</em>)</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hasil-pengujian-sistem-smoke-test-automated-tests">8.6 Hasil Pengujian Sistem (<em>Smoke Test &amp; Automated Tests</em>)</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#fitur-antarmuka-dan-pengaturan-sidebar">8.2 Fitur Antarmuka dan Pengaturan Sidebar</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#visualizer-gelombang-suara-waveform-equalizer">8.3 Visualizer Gelombang Suara (<em>Waveform &amp; Equalizer</em>)</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#cara-menjalankan-aplikasi">8.4 Cara Menjalankan Aplikasi</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#a-menjalankan-secara-lokal-dengan-python">A. Menjalankan Secara Lokal dengan Python</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#b-menjalankan-dengan-docker-compose-kelompok-1">B. Menjalankan dengan Docker Compose (Kelompok 1)</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#catatan-teknis-troubleshooting">8.5 Catatan Teknis &amp; Troubleshooting</a></li>
 </ul>
             </nav>
         </div>
@@ -406,31 +409,21 @@
 <div id="searchbox"></div>
                 <article class="bd-article">
                   
-  <section class="tex2jax_ignore mathjax_ignore" id="deployment-sistem-inferensi-aplikasi-web-streamlit">
-<h1>Deployment — Sistem Inferensi Aplikasi Web Streamlit<a class="headerlink" href="#deployment-sistem-inferensi-aplikasi-web-streamlit" title="Link to this heading">#</a></h1>
-<p>Tahap <em>Deployment</em> mengintegrasikan model pembelajaran mesin yang telah dilatih ke dalam produk perangkat lunak interaktif berbasis web yang dapat digunakan langsung oleh pengguna akhir untuk mendeteksi tingkat kebisingan lingkungan melalui mikrofon.</p>
+  <section class="tex2jax_ignore mathjax_ignore" id="deployment-sistem-inferensi-aplikasi-web-streamlit-docker">
+<h1>Deployment — Sistem Inferensi Aplikasi Web Streamlit &amp; Docker<a class="headerlink" href="#deployment-sistem-inferensi-aplikasi-web-streamlit-docker" title="Link to this heading">#</a></h1>
+<p>Tahap <em>Deployment</em> mengintegrasikan model terlatih (<code class="docutils literal notranslate"><span class="pre">models/random_forest.joblib</span></code>) ke dalam aplikasi web interaktif <strong>Streamlit + WebRTC</strong> (<code class="docutils literal notranslate"><span class="pre">app.py</span></code>) dan mengemasnya ke dalam container <strong>Docker</strong> untuk dijalankan secara konsisten.</p>
 <section id="arsitektur-aplikasi-web-streamlit-dan-webrtc">
 <h2>8.1 Arsitektur Aplikasi Web Streamlit dan WebRTC<a class="headerlink" href="#arsitektur-aplikasi-web-streamlit-dan-webrtc" title="Link to this heading">#</a></h2>
-<p>Sistem inferensi deteksi suara sekitar diimplementasikan menggunakan kerangka kerja Streamlit dan pustaka <code class="docutils literal notranslate"><span class="pre">streamlit-webrtc</span></code> <span class="bibtex-citation" id="id1">[<a class="reference internal" href="conclusion.html#id8" title="Yuichiro Tsuchiya. Streamlit-webrtc: real-time video and audio processing for streamlit. https://github.com/whitphx/streamlit-webrtc, 2021.">Tsu21</a>]</span>. Arsitektur sistem beroperasi dengan alur sebagai berikut:</p>
+<p>Alur kerja sistem inferensi langsung pada <code class="docutils literal notranslate"><span class="pre">app.py</span></code>:</p>
 <ol class="arabic simple">
-<li><p><strong>Penangkapan Audio Peramban (<em>Browser Audio Capture</em>)</strong>: Pengguna membuka antarmuka web, menekan tombol <strong>START</strong>, dan memberikan izin akses mikrofon pada peramban.</p></li>
-<li><p><strong>Transmisi Real-Time via WebRTC</strong>: Aliran data audio ditransmisikan secara langsung (<em>streaming</em>) dari peramban web ke proses Python di sisi server melalui protokol WebRTC (menggunakan pustaka PyAV).</p></li>
-<li><p><strong>Pemuatan Model Teroptimasi</strong>: Model Random Forest dimuat dari berkas <code class="docutils literal notranslate"><span class="pre">models/random_forest.joblib</span></code> menggunakan fungsi ter-cache <code class="docutils literal notranslate"><span class="pre">&#64;st.cache_resource</span></code> dari Streamlit guna mencegah pemuatan ulang yang membebani memori pada setiap interaksi pengguna.</p></li>
-<li><p><strong>Resampling dan Jendela Bergulir (<em>Rolling Window</em>)</strong>: Bingkai audio (<em>audio frames</em>) yang diterima diakumulasikan dan di-<em>resample</em> menjadi saluran tunggal (mono) 16.000 Hz. Audio ditampung dalam buffer jendela bergulir dengan panjang default 10 detik.</p></li>
-<li><p><strong>Ekstraksi Fitur &amp; Inferensi Berkala</strong>: Setiap interval waktu tertentu (default 2 detik), modul <code class="docutils literal notranslate"><span class="pre">src/audio_features.py</span></code> mengekstrak 32 fitur akustik dari jendela audio terkini, kemudian model Random Forest menghasilkan prediksi label (<code class="docutils literal notranslate"><span class="pre">berisik</span></code> atau <code class="docutils literal notranslate"><span class="pre">non_berisik</span></code>) beserta skor probabilitas per kelas.</p></li>
-<li><p><strong>Kebijakan Privasi Audio</strong>: Aplikasi ini <strong>tidak menyimpan rekaman audio ke dalam penyimpanan disk/file secara permanen</strong>. Data audio diproses murni di dalam memori kerja (<em>in-memory</em>) selama jendela aktif berlangsung.</p></li>
+<li><p><strong>Penangkapan Audio Mikrofon (<code class="docutils literal notranslate"><span class="pre">streamlit-webrtc</span></code>)</strong>: Pengguna menekan tombol <strong>START</strong> pada peramban dan memberikan izin mikrofon. Audio dikirim melalui koneksi WebRTC (<code class="docutils literal notranslate"><span class="pre">WebRtcMode.SENDONLY</span></code>) dengan <em>audio constraints</em> <code class="docutils literal notranslate"><span class="pre">echoCancellation=False</span></code>, <code class="docutils literal notranslate"><span class="pre">noiseSuppression=False</span></code>, dan <code class="docutils literal notranslate"><span class="pre">autoGainControl=False</span></code> agar karakteristik suara lingkungan tetap asli.</p></li>
+<li><p><strong>Resampling &amp; Rolling Window</strong>: Frame audio yang diterima di-<em>resample</em> menggunakan <code class="docutils literal notranslate"><span class="pre">av.AudioResampler(format=&quot;s16&quot;,</span> <span class="pre">layout=&quot;mono&quot;,</span> <span class="pre">rate=22050)</span></code> menjadi mono <strong>22.050 Hz</strong>, lalu ditampung ke dalam <em>rolling buffer</em> (<code class="docutils literal notranslate"><span class="pre">rolling_audio</span></code>).</p></li>
+<li><p><strong>Ekstraksi 16 Fitur &amp; Klasifikasi Berkala</strong>: Setelah jendela audio penuh (default 10 detik), setiap interval pembaruan (default 2 detik) fungsi <code class="docutils literal notranslate"><span class="pre">extract_feature_vector(rolling_audio,</span> <span class="pre">SAMPLE_RATE)</span></code> dari <code class="docutils literal notranslate"><span class="pre">src/audio_features.py</span></code> menghitung 16 fitur <em>mean</em>, kemudian model Random Forest memprediksi kelas (<code class="docutils literal notranslate"><span class="pre">Berisik</span></code> atau <code class="docutils literal notranslate"><span class="pre">Non-berisik</span></code>) serta skor probabilitasnya (<code class="docutils literal notranslate"><span class="pre">predict_proba</span></code>).</p></li>
+<li><p><strong>Privasi Audio (<em>In-Memory</em>)</strong>: Aplikasi memproses audio sepenuhnya di memori kerja dan <strong>tidak menyimpan rekaman audio ke disk secara permanen</strong>.</p></li>
 </ol>
-<p>Kutipan konfigurasi dan arsitektur pemuatan model pada <code class="docutils literal notranslate"><span class="pre">app.py</span></code>:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># app.py (Kutipan Inisialisasi &amp; Pemuatan Model)</span>
-<span class="kn">import</span> <span class="nn">joblib</span>
-<span class="kn">import</span> <span class="nn">streamlit</span> <span class="k">as</span> <span class="nn">st</span>
-<span class="kn">from</span> <span class="nn">streamlit_webrtc</span> <span class="kn">import</span> <span class="n">WebRtcMode</span><span class="p">,</span> <span class="n">webrtc_streamer</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># app.py (Kutipan inisialisasi model dan inferensi rolling window)</span>
 <span class="kn">from</span> <span class="nn">src.audio_features</span> <span class="kn">import</span> <span class="n">FEATURE_NAMES</span><span class="p">,</span> <span class="n">SAMPLE_RATE</span><span class="p">,</span> <span class="n">extract_feature_vector</span>
 <span class="kn">from</span> <span class="nn">src.wave_visualizer</span> <span class="kn">import</span> <span class="n">render_waveform</span>
-
-<span class="n">ROOT</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span><span class="o">.</span><span class="n">parent</span>
-<span class="n">MODEL_PATH</span> <span class="o">=</span> <span class="n">ROOT</span> <span class="o">/</span> <span class="s2">&quot;models&quot;</span> <span class="o">/</span> <span class="s2">&quot;random_forest.joblib&quot;</span>
-<span class="n">ALERT_SOUND_PATH</span> <span class="o">=</span> <span class="n">ROOT</span> <span class="o">/</span> <span class="s2">&quot;assets&quot;</span> <span class="o">/</span> <span class="s2">&quot;jangan_berisik.mp3&quot;</span>
 
 <span class="nd">@st</span><span class="o">.</span><span class="n">cache_resource</span>
 <span class="k">def</span> <span class="nf">load_model_payload</span><span class="p">():</span>
@@ -439,90 +432,83 @@
 <span class="n">payload</span> <span class="o">=</span> <span class="n">load_model_payload</span><span class="p">()</span>
 <span class="n">model</span> <span class="o">=</span> <span class="n">payload</span><span class="p">[</span><span class="s2">&quot;model&quot;</span><span class="p">]</span>
 <span class="n">features_order</span> <span class="o">=</span> <span class="n">payload</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;feature_names&quot;</span><span class="p">,</span> <span class="n">FEATURE_NAMES</span><span class="p">)</span>
+
+<span class="c1"># Di dalam loop pemrosesan WebRTC:</span>
+<span class="n">feature_vector</span> <span class="o">=</span> <span class="n">extract_feature_vector</span><span class="p">(</span><span class="n">rolling_audio</span><span class="p">,</span> <span class="n">SAMPLE_RATE</span><span class="p">)</span>
+<span class="n">frame</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">([</span><span class="n">feature_vector</span><span class="p">],</span> <span class="n">columns</span><span class="o">=</span><span class="n">features_order</span><span class="p">)</span>
+<span class="n">prediction</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">frame</span><span class="p">)[</span><span class="mi">0</span><span class="p">])</span>
+<span class="n">scores_arr</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">predict_proba</span><span class="p">(</span><span class="n">frame</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
 </pre></div>
 </div>
 </section>
-<section id="antarmuka-pengguna-dan-pengaturan-sidebar">
-<h2>8.2 Antarmuka Pengguna dan Pengaturan Sidebar<a class="headerlink" href="#antarmuka-pengguna-dan-pengaturan-sidebar" title="Link to this heading">#</a></h2>
-<p>Aplikasi web menyediakan panel kontrol di bilah sisi (<em>sidebar</em>) yang memungkinkan pengguna menyesuaikan parameter deteksi secara dinamis:</p>
+<section id="fitur-antarmuka-dan-pengaturan-sidebar">
+<h2>8.2 Fitur Antarmuka dan Pengaturan Sidebar<a class="headerlink" href="#fitur-antarmuka-dan-pengaturan-sidebar" title="Link to this heading">#</a></h2>
+<p>Pada bilah sisi (<em>sidebar</em>) aplikasi <code class="docutils literal notranslate"><span class="pre">app.py</span></code>, pengguna dapat mengatur:</p>
 <ul class="simple">
-<li><p><strong>Panjang Jendela Audio (<code class="docutils literal notranslate"><span class="pre">window_seconds</span></code>)</strong>: <em>Slider</em> dengan rentang 5 hingga 15 detik (nilai default: <strong>10 detik</strong>). Jendela yang lebih panjang menghasilkan estimasi yang lebih stabil, sedangkan jendela yang lebih pendek memberikan respons deteksi yang lebih cepat.</p></li>
-<li><p><strong>Interval Pembaruan Prediksi (<code class="docutils literal notranslate"><span class="pre">update_seconds</span></code>)</strong>: <em>Slider</em> dengan rentang 1 hingga 5 detik (nilai default: <strong>2 detik</strong>). Menentukan frekuensi model menjalankan inferensi setelah jendela pertama terisi penuh.</p></li>
-<li><p><strong>Peringatan Audio “Jangan berisik!” (<code class="docutils literal notranslate"><span class="pre">play_voice_alert</span></code>)</strong>: <em>Toggle switch</em> interaktif yang memutar berkas audio <code class="docutils literal notranslate"><span class="pre">assets/jangan_berisik.mp3</span></code> secara otomatis ketika status prediksi berubah menjadi “Berisik”, disertai tombol uji manual “Tes suara peringatan”.</p></li>
-<li><p><strong>Ambang Hening Visualisasi (<code class="docutils literal notranslate"><span class="pre">visual_threshold</span></code>)</strong>: <em>Slider</em> dengan rentang 0.001 hingga 0.030 (nilai default: <strong>0.008</strong>). Mengatur batas sensitivitas osiloskop visualizer.</p></li>
+<li><p><strong>Panjang jendela audio (<code class="docutils literal notranslate"><span class="pre">window_seconds</span></code>)</strong>: 5–15 detik (default <strong>10 detik</strong>).</p></li>
+<li><p><strong>Interval pembaruan prediksi (<code class="docutils literal notranslate"><span class="pre">update_seconds</span></code>)</strong>: 1–5 detik (default <strong>2 detik</strong>).</p></li>
+<li><p><strong>Suara peringatan otomatis (<code class="docutils literal notranslate"><span class="pre">play_voice_alert</span></code>)</strong>: Memutar berkas <code class="docutils literal notranslate"><span class="pre">assets/jangan_berisik.mp3</span></code> ketika hasil prediksi berubah menuju kelas <code class="docutils literal notranslate"><span class="pre">Berisik</span></code>, lengkap dengan tombol <strong>“Tes suara peringatan”</strong>.</p></li>
+<li><p><strong>Ambang hening visualisasi (<code class="docutils literal notranslate"><span class="pre">visual_threshold</span></code>)</strong>: Rentang 0,001–0,030 (default <strong>0,008</strong>) untuk mengatur sensitivitas tampilan garis datar pada visualizer.</p></li>
 </ul>
 </section>
-<section id="visualizer-gelombang-suara-live-waveform-equalizer">
-<h2>8.3 Visualizer Gelombang Suara (<em>Live Waveform &amp; Equalizer</em>)<a class="headerlink" href="#visualizer-gelombang-suara-live-waveform-equalizer" title="Link to this heading">#</a></h2>
-<p>Aplikasi dilengkapi komponen visualisasi audio langsung yang dibangun menggunakan HTML Canvas (<code class="docutils literal notranslate"><span class="pre">src/wave_visualizer.py</span></code>). Visualizer ini menerima sampel dari aliran mikrofon WebRTC yang sama dengan pipeline klasifikasi:</p>
+<section id="visualizer-gelombang-suara-waveform-equalizer">
+<h2>8.3 Visualizer Gelombang Suara (<em>Waveform &amp; Equalizer</em>)<a class="headerlink" href="#visualizer-gelombang-suara-waveform-equalizer" title="Link to this heading">#</a></h2>
+<p>Modul <code class="docutils literal notranslate"><span class="pre">src/wave_visualizer.py</span></code> merender komponen HTML Canvas interaktif yang diperbarui setiap ~0,30 detik:</p>
 <ul class="simple">
-<li><p><strong>Pengurangan Beban Render (<em>Throttling</em>)</strong>: Visualizer diperbarui setiap sekitar <strong>0,30 detik</strong> untuk mencegah kelebihan beban komputasi antarmuka peramban.</p></li>
-<li><p><strong>Indikasi Keheningan</strong>: Apabila nilai RMS dari 300 milidetik audio terakhir berada di bawah ambang visualisasi, grafik dirender sebagai <strong>garis lurus datar</strong> di tengah canvas dan titik status berubah warna menjadi redup (<em>SILENT</em>).</p></li>
-<li><p><strong>Indikasi Gelombang Aktif</strong>: Ketika intensitas suara melampaui ambang batas, canvas menggambar garis gelombang (<em>waveform</em>) beresolusi tinggi (~0,28 detik terakhir) serta batang equalizer simetris yang mencerminkan selubung (<em>envelope</em>) RMS selama ~1,8 detik terakhir.</p></li>
-<li><p><strong>Independensi Model</strong>: Ambang visualisasi murni berfungsi sebagai gerbang tampilan antarmuka dan <strong>tidak memodifikasi masukan data maupun hasil prediksi model</strong>.</p></li>
+<li><p>Jika RMS dari 300 ms audio terbaru berada di bawah <code class="docutils literal notranslate"><span class="pre">visual_threshold</span></code>, grafik ditampilkan sebagai <strong>garis lurus datar</strong> (<code class="docutils literal notranslate"><span class="pre">HENING</span> <span class="pre">/</span> <span class="pre">DI</span> <span class="pre">BAWAH</span> <span class="pre">AMBANG</span></code>).</p></li>
+<li><p>Jika suara melampaui ambang, canvas menggambar <strong>gelombang waveform</strong> (~0,28 detik terakhir) dan <strong>batang equalizer</strong> berbasis selubung RMS (~1,8 detik terakhir).</p></li>
+<li><p>Ambang visualisasi hanya memengaruhi tampilan grafik dan tidak mengubah input fitur menuju model.</p></li>
 </ul>
 <figure class="align-center" id="fig-live-visualizer">
 <a class="reference internal image-reference" href="_images/live_visualizer_preview_comparison.png"><img alt="_images/live_visualizer_preview_comparison.png" src="_images/live_visualizer_preview_comparison.png" style="width: 90%;" /></a>
 <figcaption>
-<p><span class="caption-number">Fig. 7 </span><span class="caption-text">Perbandingan visualizer HTML Canvas pada pengujian kondisi hening (atas) dan nada uji 440 Hz (bawah).</span><a class="headerlink" href="#fig-live-visualizer" title="Link to this image">#</a></p>
+<p><span class="caption-number">Fig. 7 </span><span class="caption-text">Pratinjau visualizer HTML Canvas pada kondisi hening (atas) dan sinyal uji aktif (bawah).</span><a class="headerlink" href="#fig-live-visualizer" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
 </section>
-<section id="panduan-menjalankan-aplikasi-di-cachyos-linux">
-<h2>8.4 Panduan Menjalankan Aplikasi di CachyOS / Linux<a class="headerlink" href="#panduan-menjalankan-aplikasi-di-cachyos-linux" title="Link to this heading">#</a></h2>
-<p>Berikut panduan langkah demi langkah untuk menjalankan aplikasi Streamlit secara lokal pada sistem operasi berbasis Arch Linux / CachyOS (mendukung <em>shell</em> Bash, Zsh, maupun Fish):</p>
-<ol class="arabic">
-<li><p><strong>Instalasi Paket Dependensi Sistem</strong>:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>pacman<span class="w"> </span>-S<span class="w"> </span>--needed<span class="w"> </span>ffmpeg<span class="w"> </span>python<span class="w"> </span>python-pip
-</pre></div>
-</div>
-</li>
-<li><p><strong>Pembuatan dan Aktivasi Virtual Environment</strong>:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># Buat virtual environment lokal</span>
+<section id="cara-menjalankan-aplikasi">
+<h2>8.4 Cara Menjalankan Aplikasi<a class="headerlink" href="#cara-menjalankan-aplikasi" title="Link to this heading">#</a></h2>
+<section id="a-menjalankan-secara-lokal-dengan-python">
+<h3>A. Menjalankan Secara Lokal dengan Python<a class="headerlink" href="#a-menjalankan-secara-lokal-dengan-python" title="Link to this heading">#</a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/GREED2308/PSD_Audio_detect.git
+<span class="nb">cd</span><span class="w"> </span>PSD_Audio_detect
+
+<span class="c1"># Buat dan aktifkan virtual environment</span>
 python<span class="w"> </span>-m<span class="w"> </span>venv<span class="w"> </span>.venv
+<span class="c1"># Windows PowerShell: .\.venv\Scripts\Activate.ps1</span>
+<span class="c1"># Linux / macOS:      source .venv/bin/activate</span>
 
-<span class="c1"># Jika menggunakan shell Bash atau Zsh:</span>
-<span class="nb">source</span><span class="w"> </span>.venv/bin/activate
-
-<span class="c1"># Jika menggunakan shell Fish:</span>
-<span class="nb">source</span><span class="w"> </span>.venv/bin/activate.fish
-</pre></div>
-</div>
-</li>
-<li><p><strong>Instalasi Pustaka Python</strong>:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>--upgrade<span class="w"> </span>pip
+python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>--upgrade<span class="w"> </span>pip
 python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>-r<span class="w"> </span>requirements.txt
+python<span class="w"> </span>-m<span class="w"> </span>streamlit<span class="w"> </span>run<span class="w"> </span>app.py
 </pre></div>
 </div>
-</li>
-<li><p><strong>Menjalankan Server Aplikasi Streamlit</strong>:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>streamlit<span class="w"> </span>run<span class="w"> </span>app.py
+<p>Buka <code class="docutils literal notranslate"><span class="pre">http://localhost:8501</span></code> di browser, izinkan mikrofon, lalu tekan <strong>START</strong>.</p>
+</section>
+<section id="b-menjalankan-dengan-docker-compose-kelompok-1">
+<h3>B. Menjalankan dengan Docker Compose (Kelompok 1)<a class="headerlink" href="#b-menjalankan-dengan-docker-compose-kelompok-1" title="Link to this heading">#</a></h3>
+<p>Proyek menyediakan <code class="docutils literal notranslate"><span class="pre">Dockerfile</span></code> (berbasis <code class="docutils literal notranslate"><span class="pre">python:3.13-slim</span></code> dengan <code class="docutils literal notranslate"><span class="pre">ffmpeg</span></code>, <code class="docutils literal notranslate"><span class="pre">libsndfile1</span></code>, dan user non-root <code class="docutils literal notranslate"><span class="pre">appuser</span></code>) serta <code class="docutils literal notranslate"><span class="pre">docker-compose.yml</span></code> dengan pemetaan port <strong><code class="docutils literal notranslate"><span class="pre">8001:8080</span></code></strong> khusus Kelompok 1:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>docker<span class="w"> </span>compose<span class="w"> </span>config
+docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>--build<span class="w"> </span>-d
 </pre></div>
 </div>
-</li>
-<li><p>Buka alamat <code class="docutils literal notranslate"><span class="pre">http://localhost:8501</span></code> pada peramban, klik tombol <strong>START</strong>, berikan izin mikrofon pada peramban, dan tunggu jendela 10 detik pertama terkumpul untuk melihat hasil prediksi.</p></li>
-</ol>
+<p>Buka aplikasi di browser pada <strong><code class="docutils literal notranslate"><span class="pre">http://localhost:8001</span></code></strong>. Untuk menghentikan container:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>docker<span class="w"> </span>compose<span class="w"> </span>down
+</pre></div>
+</div>
 </section>
-<section id="pemecahan-masalah-mikrofon-jaringan-troubleshooting">
-<h2>8.5 Pemecahan Masalah Mikrofon &amp; Jaringan (<em>Troubleshooting</em>)<a class="headerlink" href="#pemecahan-masalah-mikrofon-jaringan-troubleshooting" title="Link to this heading">#</a></h2>
-<ul class="simple">
-<li><p><strong>Izin Mikrofon Tidak Muncul</strong>: Pastikan peramban tidak memblokir izin mikrofon secara global. Klik ikon gembok di sebelah kiri bilah alamat peramban (<em>URL address bar</em>) dan pastikan izin mikrofon dalam status <em>Allow</em>.</p></li>
-<li><p><strong>Persyaratan Konteks Aman (<em>Secure Context</em>)</strong>: Peramban modern (Chrome, Firefox, Safari) hanya mengizinkan pengaksesan mikrofon pada URL <code class="docutils literal notranslate"><span class="pre">localhost</span></code> atau situs yang diamankan dengan sertifikat <strong>HTTPS</strong>. Mengakses aplikasi melalui alamat IP mentah tanpa HTTPS dari perangkat lain akan menyebabkan fitur mikrofon dinonaktifkan oleh peramban.</p></li>
-<li><p><strong>Kendala WebRTC &amp; Firewall</strong>: Pada jaringan kampus, kantor, atau jaringan dengan firewall simetris ketat (<em>strict NAT</em>), koneksi WebRTC peer-to-peer langsung dapat terhalang. Untuk implementasi hosting publik, konfigurasi server STUN/TURN (seperti Coturn atau Twilio TURN service) diperlukan di <code class="docutils literal notranslate"><span class="pre">.streamlit/config.toml</span></code>.</p></li>
-</ul>
 </section>
-<section id="hasil-pengujian-sistem-smoke-test-automated-tests">
-<h2>8.6 Hasil Pengujian Sistem (<em>Smoke Test &amp; Automated Tests</em>)<a class="headerlink" href="#hasil-pengujian-sistem-smoke-test-automated-tests" title="Link to this heading">#</a></h2>
-<p>Berdasarkan berkas audit sistem <code class="docutils literal notranslate"><span class="pre">TEST_RESULTS.txt</span></code>, seluruh pengujian teknis telah dijalankan dengan hasil:</p>
+<section id="catatan-teknis-troubleshooting">
+<h2>8.5 Catatan Teknis &amp; Troubleshooting<a class="headerlink" href="#catatan-teknis-troubleshooting" title="Link to this heading">#</a></h2>
 <ul class="simple">
-<li><p><strong>Pengujian Pipeline &amp; Model</strong>: 5 pengujian dasar lulus (termasuk verifikasi ketiadaan tumpang-tindih kelompok data latih-uji dan ketersediaan 32 fitur).</p></li>
-<li><p><strong>Pengujian Modul Visualizer</strong>: 3 pengujian lulus (sinyal hening membentuk garis datar, sinyal 440 Hz membentuk osiloskop aktif, dan sintaks JavaScript valid).</p></li>
-<li><p><strong>Total Pengujian</strong>: 8 dari 8 tes unit berhasil lulus (<code class="docutils literal notranslate"><span class="pre">pytest</span> <span class="pre">-q</span> <span class="pre">tests</span></code>).</p></li>
+<li><p><strong>HTTPS untuk Akses Remote</strong>: Browser mengizinkan akses mikrofon pada <code class="docutils literal notranslate"><span class="pre">localhost</span></code>. Apabila aplikasi dijalankan di server/IP publik, koneksi <strong>HTTPS</strong> wajib digunakan agar browser mengizinkan akses mikrofon.</p></li>
+<li><p><strong>Jaringan WebRTC</strong>: Jaringan kampus atau firewall ketat mungkin membutuhkan konfigurasi server STUN/TURN tambahan.</p></li>
+<li><p><strong>Autoplay Audio Peringatan</strong>: Beberapa browser membatasi pemutaran audio otomatis; pengguna dapat memanfaatkan tombol <strong>“Tes suara peringatan”</strong> atau kontrol pemutar audio yang tampil.</p></li>
 </ul>
 <div class="admonition important">
 <p class="admonition-title">Important</p>
-<p><strong>Penting Mengenai Sifat Dokumentasi Statis</strong>:
-Dokumentasi Jupyter Book ini merupakan situs web statis (HTML/CSS/JS) yang berfungsi sebagai laporan teknis komprehensif proyek. Aplikasi deteksi audio interaktif Streamlit (<code class="docutils literal notranslate"><span class="pre">app.py</span></code>) yang memerlukan server Python aktif dan koneksi mikrofon WebRTC <strong>tidak dapat dieksekusi secara langsung di dalam GitHub Pages</strong>. Aplikasi Streamlit harus dijalankan secara lokal di komputer pengguna (<code class="docutils literal notranslate"><span class="pre">streamlit</span> <span class="pre">run</span> <span class="pre">app.py</span></code>) atau di-deploy secara terpisah pada platform hosting berkemampuan Python dan HTTPS seperti Streamlit Community Cloud, Hugging Face Spaces, atau VPS pribadi.</p>
+<p><strong>Catatan Sifat Situs Web Statis</strong>:
+Situs dokumentasi Jupyter Book ini adalah web statis (HTML/CSS/JS) yang di-host di GitHub Pages untuk menyajikan laporan teknis proyek secara utuh. Aplikasi deteksi mikrofon <code class="docutils literal notranslate"><span class="pre">app.py</span></code> membutuhkan proses Python, PyAV, dan WebRTC aktif sehingga dijalankan secara lokal (<code class="docutils literal notranslate"><span class="pre">streamlit</span> <span class="pre">run</span> <span class="pre">app.py</span></code>) atau melalui container Docker (<code class="docutils literal notranslate"><span class="pre">docker</span> <span class="pre">compose</span> <span class="pre">up</span> <span class="pre">--build</span> <span class="pre">-d</span></code>), bukan langsung di dalam halaman statis GitHub Pages.</p>
 </div>
 </section>
 </section>
@@ -594,11 +580,14 @@ Dokumentasi Jupyter Book ini merupakan situs web statis (HTML/CSS/JS) yang berfu
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#arsitektur-aplikasi-web-streamlit-dan-webrtc">8.1 Arsitektur Aplikasi Web Streamlit dan WebRTC</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#antarmuka-pengguna-dan-pengaturan-sidebar">8.2 Antarmuka Pengguna dan Pengaturan Sidebar</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#visualizer-gelombang-suara-live-waveform-equalizer">8.3 Visualizer Gelombang Suara (<em>Live Waveform &amp; Equalizer</em>)</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#panduan-menjalankan-aplikasi-di-cachyos-linux">8.4 Panduan Menjalankan Aplikasi di CachyOS / Linux</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pemecahan-masalah-mikrofon-jaringan-troubleshooting">8.5 Pemecahan Masalah Mikrofon &amp; Jaringan (<em>Troubleshooting</em>)</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hasil-pengujian-sistem-smoke-test-automated-tests">8.6 Hasil Pengujian Sistem (<em>Smoke Test &amp; Automated Tests</em>)</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#fitur-antarmuka-dan-pengaturan-sidebar">8.2 Fitur Antarmuka dan Pengaturan Sidebar</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#visualizer-gelombang-suara-waveform-equalizer">8.3 Visualizer Gelombang Suara (<em>Waveform &amp; Equalizer</em>)</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#cara-menjalankan-aplikasi">8.4 Cara Menjalankan Aplikasi</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#a-menjalankan-secara-lokal-dengan-python">A. Menjalankan Secara Lokal dengan Python</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#b-menjalankan-dengan-docker-compose-kelompok-1">B. Menjalankan dengan Docker Compose (Kelompok 1)</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#catatan-teknis-troubleshooting">8.5 Catatan Teknis &amp; Troubleshooting</a></li>
 </ul>
   </nav></div>
 
@@ -613,7 +602,7 @@ Dokumentasi Jupyter Book ini merupakan situs web statis (HTML/CSS/JS) yang berfu
   <div class="footer-item">
     
 <p class="component-author">
-By Tim Proyek Sains Data
+By Kelompok 1 — Mata Kuliah Penambangan Sains Data (PSD-A)
 </p>
 
   </div>

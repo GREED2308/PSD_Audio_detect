@@ -1,43 +1,40 @@
 # Crawling Data — Proses Pengumpulan Data Audio
 
-Bab ini mendokumentasikan prosedur pengumpulan dan perolehan data (*data acquisition/crawling*) yang menjadi fondasi empiris dalam proyek klasifikasi audio ini.
+Bab ini mendokumentasikan prosedur pengumpulan data (*data acquisition*) yang menjadi dasar empiris dalam proyek **PSD Audio Detect**.
 
 ## 3.1 Sumber dan Mekanisme Pengumpulan Data
 
-Data audio dalam penelitian ini tidak diambil menggunakan teknik *web scraping* otomatis berbasis bot, melainkan dihimpun secara terkoordinasi melalui kontribusi mahasiswa peserta mata kuliah Proyek Sains Data (PSD):
-- **Penyedia Dataset**: Mahasiswa kelas Proyek Sains Data — daftar nama kontributor, NIM, dan rincian pembagian kelompok: [perlu diisi kelompok].
-- **Kanal Pengumpulan Data**: Dua berkas arsip terkompresi (`berisik.zip` dan `non-berisik.zip`) yang dibagikan melalui Google Drive kelas: tautan folder/URL Google Drive: [perlu diisi kelompok].
-- **Instrumen Perekaman**: Perekaman dilakukan secara mandiri oleh masing-masing kontributor menggunakan perangkat mikrofon ponsel pintar (*smartphone*) atau laptop pribadi dalam variasi kondisi lingkungan sehari-hari.
+Data audio dalam proyek ini dihimpun secara kolaboratif melalui kontribusi mahasiswa peserta mata kuliah **Penambangan Sains Data (PSD-A)**, bukan melalui *web scraping* otomatis:
+- **Penyedia Dataset**: Kontributor mahasiswa kelas PSD-A sebanyak **35 ID sumber perekam** (`student_id`) yang teridentifikasi pada `data/dataset_manifest.csv`.
+- **Kanal Distribusi**: Dua arsip audio MP3 terkompresi untuk kategori `berisik` (100 berkas) dan `non_berisik` (100 berkas) beserta tabel fitur `data/dataset_fitur_suara_original.csv` yang dibagikan untuk keperluan tugas proyek kelas.
+- **Instrumen Perekaman**: Rekaman suara lingkungan diambil menggunakan perangkat mikrofon ponsel pintar atau laptop masing-masing kontributor dalam beragam kondisi sehari-hari.
 
-## 3.2 Karakteristik Lingkungan Audio yang Dikumpulkan
+## 3.2 Karakteristik Lingkungan Audio
 
-Pengumpulan sampel audio ditujukan untuk mencakup dua kondisi akustik yang kontras:
+Pengumpulan sampel audio mencakup dua kondisi akustik utama:
 
 1. **Kategori Berisik (`berisik`)**:
-   - Sampel merekam kondisi ruang dengan intensitas energi suara tinggi atau polusi akustik yang nyata.
-   - Sumber kebisingan mencakup: lalu lintas kendaraan bermotor di tepi jalan raya, keramaian interaksi manusia di area publik (kafetaria, kantin, stasiun, ruang keluarga), dengung mesin pendingin ruangan (AC) atau kipas angin dari jarak dekat, serta kebisingan peralatan mekanik dan musik latar dengan volume dominan.
-
+   - Rekaman kondisi ruang dengan intensitas suara tinggi atau gangguan kebisingan nyata, seperti keramaian aktivitas manusia, lalu lintas kendaraan, dengung peralatan/kipas/AC, maupun suara latar dominan lainnya.
 2. **Kategori Non-berisik (`non_berisik`)**:
-   - Sampel merekam kondisi lingkungan yang tenang dan minim interferensi suara berenergi tinggi.
-   - Sumber lingkungan mencakup: kamar tidur tertutup pada malam hari, ruang belajar mandiri atau perpustakaan sunyi, suasana hening pedesaan tanpa deru mesin, serta rekaman latar belakang (*ambient background noise*) dengan tingkat amplitudo minimal.
+   - Rekaman kondisi lingkungan yang relatif tenang atau minim interferensi kebisingan tinggi, seperti ruangan tertutup yang hening, suasana belajar mandiri, maupun latar belakang sunyi dengan amplitudo rendah.
 
-## 3.3 Struktur Penyimpanan Data Mentah
+## 3.3 Struktur Penamaan dan Pengelolaan Arsip
 
-Seluruh berkas audio yang diunduh dari arsip Google Drive diekstraksi ke direktori penyimpanan data mentah lokal (`data/raw/`) tanpa dilakukan manipulasi awal:
+Berkas audio mentah ditempatkan secara lokal pada direktori `data/raw/` (tidak diunggah ke repositori GitHub melalui `.gitignore` guna menjaga ukuran repositori tetap ringan), sedangkan katalog audit dan fitur tersimpan di folder `data/`:
+
 ```text
-data/raw/
-├── berisik/
-│   ├── [kode_sumber] berisik [indeks].mp3
-│   └── ...
-└── non-berisik/
-    ├── [kode_sumber] non-berisik [indeks].mp3
-    └── ...
+data/
+├── dataset_fitur_suara_original.csv   # 200 baris, 16 fitur numerik + label awal
+├── dataset_manifest.csv               # Pemetaan nama file, class_folder, student_id, sha256
+├── duplicate_audit.csv                # Daftar 18 kelompok duplikat & konflik SHA-256
+├── dataset_audit_summary.json         # Ringkasan kuantitatif hasil audit dataset
+└── features_model.csv                 # 176 sampel bersih siap latih (88 berisik, 88 non_berisik)
 ```
 
-Format penamaan berkas umumnya mencantumkan identitas pengunggah berupa kode mahasiswa (misalnya `24-034`) diikuti label kelas dan nomor urut rekaman. Informasi kode pengunggah ini sangat berharga karena nantinya dimanfaatkan untuk memetakan kelompok sumber rekaman (*source group*) demi mencegah kebocoran data (*data leakage*).
+Format penamaan berkas pada umumnya menyertakan kode identitas mahasiswa di bagian awal nama file (misalnya `24-034`, `24-078`, `24-123`). Informasi `student_id` ini diekstrak ke dalam `dataset_manifest.csv` dan kolom `source_student_id` agar nantinya dapat dijadikan pengelompokan (*grouping*) saat validasi silang.
 
 ## 3.4 Audit Integritas Data Mentah
 
-Sebelum data diproses ke tahap pembersihan dan ekstraksi fitur, dilakukan serangkaian pengujian integritas awal:
-1. **Verifikasi Keterbacaan Berkas**: Pengujian pembacaan *header* dan decoding awal untuk memastikan seluruh berkas dapat didekode tanpa korupsi biner (*corrupted files*). Seluruh 207 berkas dinyatakan lolos uji decoding.
-2. **Pencatatan Fingerprint SHA-256**: Setiap berkas dihitung nilai intisari SHA-256 miliknya guna membangun basis data katalog unik (*fingerprint manifest*), mempermudah deteksi berkas identik, serta mendokumentasikan asal-usul data secara akuntabel.
+Sebelum pemodelan, seluruh 200 berkas diverifikasi melalui dua pemeriksaan:
+1. **Pencocokan Berkas dengan Tabel CSV**: Memastikan seluruh 200 baris di `dataset_fitur_suara_original.csv` memiliki pasangan berkas MP3 yang valid di dalam arsip kelas.
+2. **Pencatatan Fingerprint SHA-256**: Menghitung hash SHA-256 tiap berkas untuk mendeteksi duplikasi biner antar-berkas dan mencegah konflik label masuk ke pelatihan model.

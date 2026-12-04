@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Evaluation — Evaluasi Performa Model &#8212; Sistem Klasifikasi Audio Berisik dan Non-berisik</title>
+    <title>Evaluation — Evaluasi Performa Model &#8212; PSD Audio Detect — Klasifikasi Audio Berisik dan Non-berisik</title>
   
   
   
@@ -34,7 +34,7 @@
     <link rel="stylesheet" type="text/css" href="_static/styles/sphinx-book-theme.css?v=3c74b3bc" />
     <link rel="stylesheet" type="text/css" href="_static/togglebutton.css?v=9c3e77be" />
     <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
-    <link rel="stylesheet" type="text/css" href="_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css?v=8cd3d715" />
+    <link rel="stylesheet" type="text/css" href="_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
     <link rel="stylesheet" type="text/css" href="_static/sphinx-thebe.css?v=4fa983c6" />
     <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=95c83b7e" />
   
@@ -64,7 +64,7 @@
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
-    <link rel="next" title="Deployment — Sistem Inferensi Aplikasi Web Streamlit" href="deployment.html" />
+    <link rel="next" title="Deployment — Sistem Inferensi Aplikasi Web Streamlit &amp; Docker" href="deployment.html" />
     <link rel="prev" title="Modeling — Pembangunan Model Klasifikasi" href="modeling.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
@@ -197,8 +197,8 @@
       
     
     
-    <img src="_static/feature_importance.png" class="logo__image only-light" alt="Sistem Klasifikasi Audio Berisik dan Non-berisik - Home"/>
-    <img src="_static/feature_importance.png" class="logo__image only-dark pst-js-only" alt="Sistem Klasifikasi Audio Berisik dan Non-berisik - Home"/>
+    <img src="_static/feature_importance.png" class="logo__image only-light" alt="PSD Audio Detect — Klasifikasi Audio Berisik dan Non-berisik - Home"/>
+    <img src="_static/feature_importance.png" class="logo__image only-dark pst-js-only" alt="PSD Audio Detect — Klasifikasi Audio Berisik dan Non-berisik - Home"/>
   
   
 </a></div>
@@ -389,11 +389,12 @@
             </div>
             <nav aria-label="Page">
                 <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hasil-evaluasi-pada-held-out-test-set">7.1 Hasil Evaluasi pada Held-out Test Set</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#laporan-klasifikasi-per-kelas-classification-report">7.2 Laporan Klasifikasi per Kelas (<em>Classification Report</em>)</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#analisis-matriks-konfusi-confusion-matrix">7.3 Analisis Matriks Konfusi (<em>Confusion Matrix</em>)</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tingkat-kepentingan-fitur-feature-importance">7.4 Tingkat Kepentingan Fitur (<em>Feature Importance</em>)</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#keterbatasan-evaluasi-evaluation-limitations">7.5 Keterbatasan Evaluasi (<em>Evaluation Limitations</em>)</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ringkasan-metrik-evaluasi-keseluruhan-oof">7.1 Ringkasan Metrik Evaluasi Keseluruhan (OOF)</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#performa-per-fold">7.2 Performa per Fold</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#laporan-klasifikasi-per-kelas-classification-report">7.3 Laporan Klasifikasi per Kelas (<em>Classification Report</em>)</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#matriks-konfusi-confusion-matrix">7.4 Matriks Konfusi (<em>Confusion Matrix</em>)</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tingkat-kepentingan-fitur-feature-importance">7.5 Tingkat Kepentingan Fitur (<em>Feature Importance</em>)</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#keterbatasan-evaluasi">7.6 Keterbatasan Evaluasi</a></li>
 </ul>
             </nav>
         </div>
@@ -407,96 +408,135 @@
                   
   <section class="tex2jax_ignore mathjax_ignore" id="evaluation-evaluasi-performa-model">
 <h1>Evaluation — Evaluasi Performa Model<a class="headerlink" href="#evaluation-evaluasi-performa-model" title="Link to this heading">#</a></h1>
-<p>Tahap <em>Evaluation</em> mengukur sejauh mana model Random Forest yang dibangun mampu mengenali pola kebisingan akustik secara akurat pada data independen yang belum pernah dilihat sebelumnya (<em>held-out test set</em>), serta menganalisis kontribusi fitur dan keterbatasan model.</p>
-<section id="hasil-evaluasi-pada-held-out-test-set">
-<h2>7.1 Hasil Evaluasi pada Held-out Test Set<a class="headerlink" href="#hasil-evaluasi-pada-held-out-test-set" title="Link to this heading">#</a></h2>
-<p>Pengujian model dilakukan pada partisi uji independen yang terdiri dari <strong>34 sampel</strong> (18 berisik dan 16 non-berisik) dari 6 kelompok sumber rekaman. Sebagai pembanding dasar (<em>benchmark</em>), digunakan model <code class="docutils literal notranslate"><span class="pre">DummyClassifier(strategy='most_frequent')</span></code> yang selalu memprediksi kelas mayoritas secara konstan.</p>
-<p>Tabel perbandingan performa komprehensif disajikan berikut:</p>
+<p>Tahap <em>Evaluation</em> mengukur performa model Random Forest menggunakan prediksi <strong>out-of-fold (OOF)</strong> dari <strong>5-fold <code class="docutils literal notranslate"><span class="pre">StratifiedGroupKFold</span></code></strong> (<code class="docutils literal notranslate"><span class="pre">groups=source_student_id</span></code>). Dengan skema ini, seluruh <strong>176 sampel bersih</strong> mendapatkan prediksi dari model yang belum pernah melihat data dari kelompok sumber sampel tersebut.</p>
+<section id="ringkasan-metrik-evaluasi-keseluruhan-oof">
+<h2>7.1 Ringkasan Metrik Evaluasi Keseluruhan (OOF)<a class="headerlink" href="#ringkasan-metrik-evaluasi-keseluruhan-oof" title="Link to this heading">#</a></h2>
+<p>Berdasarkan <code class="docutils literal notranslate"><span class="pre">reports/evaluation_results.json</span></code> dan <code class="docutils literal notranslate"><span class="pre">TEST_RESULTS.txt</span></code>, hasil evaluasi <em>out-of-fold</em> secara keseluruhan adalah:</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>Metrik Evaluasi</p></th>
-<th class="head text-right"><p>Model Random Forest</p></th>
-<th class="head text-right"><p>Baseline Mayoritas (<em>Dummy</em>)</p></th>
+<th class="head text-right"><p>Nilai</p></th>
 </tr>
 </thead>
 <tbody>
 <tr class="row-even"><td><p><strong>Accuracy</strong></p></td>
-<td class="text-right"><p><strong>88,24%</strong> (0,8824)</p></td>
-<td class="text-right"><p>47,06% (0,4706)</p></td>
+<td class="text-right"><p><strong>75,57%</strong> (0,7557)</p></td>
 </tr>
 <tr class="row-odd"><td><p><strong>Balanced Accuracy</strong></p></td>
-<td class="text-right"><p><strong>88,54%</strong> (0,8854)</p></td>
-<td class="text-right"><p>50,00% (0,5000)</p></td>
+<td class="text-right"><p><strong>75,57%</strong> (0,7557)</p></td>
 </tr>
 <tr class="row-even"><td><p><strong>Macro Precision</strong></p></td>
-<td class="text-right"><p><strong>88,54%</strong> (0,8854)</p></td>
-<td class="text-right"><p>23,53% (0,2353)</p></td>
+<td class="text-right"><p><strong>75,57%</strong> (0,7557)</p></td>
 </tr>
 <tr class="row-odd"><td><p><strong>Macro Recall</strong></p></td>
-<td class="text-right"><p><strong>88,54%</strong> (0,8854)</p></td>
-<td class="text-right"><p>50,00% (0,5000)</p></td>
+<td class="text-right"><p><strong>75,57%</strong> (0,7557)</p></td>
 </tr>
 <tr class="row-even"><td><p><strong>Macro F1-score</strong></p></td>
-<td class="text-right"><p><strong>88,24%</strong> (0,8824)</p></td>
-<td class="text-right"><p>32,00% (0,3200)</p></td>
-</tr>
-<tr class="row-odd"><td><p><em>Best Inner Grouped-CV Macro F1</em></p></td>
-<td class="text-right"><p>73,23% (0,7323)</p></td>
-<td class="text-right"><p>-</p></td>
+<td class="text-right"><p><strong>75,57%</strong> (0,7557)</p></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>Model Random Forest membuktikan keunggulan yang sangat signifikan dibandingkan baseline mayoritas, dengan peningkatan akurasi dari 47,06% menjadi 88,24% dan Macro F1 dari 32,00% menjadi 88,24%.</p>
+<p>Dari 176 sampel yang dievaluasi (<code class="docutils literal notranslate"><span class="pre">reports/oof_predictions.csv</span></code>), sebanyak <strong>133 sampel</strong> terklasifikasi benar dan <strong>43 sampel</strong> mengalami kesalahan prediksi.</p>
 </section>
-<section id="laporan-klasifikasi-per-kelas-classification-report">
-<h2>7.2 Laporan Klasifikasi per Kelas (<em>Classification Report</em>)<a class="headerlink" href="#laporan-klasifikasi-per-kelas-classification-report" title="Link to this heading">#</a></h2>
-<p>Rincian metrik performa untuk masing-masing kelas target diuraikan pada tabel berikut:</p>
+<section id="performa-per-fold">
+<h2>7.2 Performa per Fold<a class="headerlink" href="#performa-per-fold" title="Link to this heading">#</a></h2>
+<p>Performa model pada masing-masing dari 5 fold (<code class="docutils literal notranslate"><span class="pre">reports/grouped_cv_folds.csv</span></code>) menunjukkan variasi antar-kelompok sumber:</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
-<tr class="row-odd"><th class="head"><p>Kelas Target</p></th>
-<th class="head text-right"><p>Presisi (<em>Precision</em>)</p></th>
-<th class="head text-right"><p><em>Recall</em></p></th>
-<th class="head text-right"><p><em>F1-score</em></p></th>
-<th class="head text-right"><p>Jumlah Data Uji (<em>Support</em>)</p></th>
+<tr class="row-odd"><th class="head text-right"><p>Fold</p></th>
+<th class="head text-right"><p>Data Latih</p></th>
+<th class="head text-right"><p>Data Uji</p></th>
+<th class="head text-right"><p>Accuracy</p></th>
+<th class="head text-right"><p>Macro F1-score</p></th>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><strong>Non-berisik</strong></p></td>
-<td class="text-right"><p>83,33% (0,8333)</p></td>
-<td class="text-right"><p>93,75% (0,9375)</p></td>
-<td class="text-right"><p>88,24% (0,8824)</p></td>
-<td class="text-right"><p>16</p></td>
+<tr class="row-even"><td class="text-right"><p>Fold 1</p></td>
+<td class="text-right"><p>142</p></td>
+<td class="text-right"><p>34</p></td>
+<td class="text-right"><p>70,59%</p></td>
+<td class="text-right"><p>70,18%</p></td>
 </tr>
-<tr class="row-odd"><td><p><strong>Berisik</strong></p></td>
-<td class="text-right"><p>93,75% (0,9375)</p></td>
-<td class="text-right"><p>83,33% (0,8333)</p></td>
-<td class="text-right"><p>88,24% (0,8824)</p></td>
-<td class="text-right"><p>18</p></td>
+<tr class="row-odd"><td class="text-right"><p>Fold 2</p></td>
+<td class="text-right"><p>139</p></td>
+<td class="text-right"><p>37</p></td>
+<td class="text-right"><p>72,97%</p></td>
+<td class="text-right"><p>71,27%</p></td>
 </tr>
-<tr class="row-even"><td><p><strong>Macro Average</strong></p></td>
-<td class="text-right"><p><strong>88,54%</strong></p></td>
-<td class="text-right"><p><strong>88,54%</strong></p></td>
-<td class="text-right"><p><strong>88,24%</strong></p></td>
-<td class="text-right"><p><strong>34</strong></p></td>
+<tr class="row-even"><td class="text-right"><p>Fold 3</p></td>
+<td class="text-right"><p>143</p></td>
+<td class="text-right"><p>33</p></td>
+<td class="text-right"><p>72,73%</p></td>
+<td class="text-right"><p>71,79%</p></td>
 </tr>
-<tr class="row-odd"><td><p><strong>Weighted Average</strong></p></td>
-<td class="text-right"><p><strong>88,85%</strong></p></td>
-<td class="text-right"><p><strong>88,24%</strong></p></td>
-<td class="text-right"><p><strong>88,24%</strong></p></td>
-<td class="text-right"><p><strong>34</strong></p></td>
+<tr class="row-odd"><td class="text-right"><p>Fold 4</p></td>
+<td class="text-right"><p>139</p></td>
+<td class="text-right"><p>37</p></td>
+<td class="text-right"><p><strong>89,19%</strong></p></td>
+<td class="text-right"><p><strong>89,18%</strong></p></td>
+</tr>
+<tr class="row-even"><td class="text-right"><p>Fold 5</p></td>
+<td class="text-right"><p>141</p></td>
+<td class="text-right"><p>35</p></td>
+<td class="text-right"><p>71,43%</p></td>
+<td class="text-right"><p>71,41%</p></td>
 </tr>
 </tbody>
 </table>
 </div>
-<ul class="simple">
-<li><p><strong>Kelas Non-berisik</strong>: Memiliki <em>recall</em> yang sangat tinggi (93,75%), menandakan bahwa model sangat handal dalam mengenali kondisi tenang dan jarang salah mendeteksi keheningan sebagai keramaian.</p></li>
-<li><p><strong>Kelas Berisik</strong>: Memiliki tingkat presisi tinggi (93,75%), yang berarti ketika model memprediksi status “Berisik”, tingkat keyakinannya sangat akurat.</p></li>
-</ul>
+<figure class="align-center" id="fig-fold-accuracy">
+<a class="reference internal image-reference" href="_images/fold_accuracy.png"><img alt="_images/fold_accuracy.png" src="_images/fold_accuracy.png" style="width: 75%;" /></a>
+<figcaption>
+<p><span class="caption-number">Fig. 4 </span><span class="caption-text">Perbandingan nilai akurasi pada masing-masing fold validasi 5-fold <code class="docutils literal notranslate"><span class="pre">StratifiedGroupKFold</span></code>.</span><a class="headerlink" href="#fig-fold-accuracy" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
 </section>
-<section id="analisis-matriks-konfusi-confusion-matrix">
-<h2>7.3 Analisis Matriks Konfusi (<em>Confusion Matrix</em>)<a class="headerlink" href="#analisis-matriks-konfusi-confusion-matrix" title="Link to this heading">#</a></h2>
-<p>Matriks konfusi menyajikan perbandingan silang antara label aktual di lapangan dengan label hasil prediksi model (urutan baris dan kolom: <code class="docutils literal notranslate"><span class="pre">non_berisik</span></code>, <code class="docutils literal notranslate"><span class="pre">berisik</span></code>):</p>
+<section id="laporan-klasifikasi-per-kelas-classification-report">
+<h2>7.3 Laporan Klasifikasi per Kelas (<em>Classification Report</em>)<a class="headerlink" href="#laporan-klasifikasi-per-kelas-classification-report" title="Link to this heading">#</a></h2>
+<p>Rincian performa untuk masing-masing kelas target dari prediksi <em>out-of-fold</em>:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Kelas Target</p></th>
+<th class="head text-right"><p>Precision</p></th>
+<th class="head text-right"><p>Recall</p></th>
+<th class="head text-right"><p>F1-score</p></th>
+<th class="head text-right"><p>Support</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Non-berisik</strong> (<code class="docutils literal notranslate"><span class="pre">non_berisik</span></code>)</p></td>
+<td class="text-right"><p>75,28%</p></td>
+<td class="text-right"><p>76,14%</p></td>
+<td class="text-right"><p>75,71%</p></td>
+<td class="text-right"><p>88</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Berisik</strong> (<code class="docutils literal notranslate"><span class="pre">berisik</span></code>)</p></td>
+<td class="text-right"><p>75,86%</p></td>
+<td class="text-right"><p>75,00%</p></td>
+<td class="text-right"><p>75,43%</p></td>
+<td class="text-right"><p>88</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Macro Average</strong></p></td>
+<td class="text-right"><p><strong>75,57%</strong></p></td>
+<td class="text-right"><p><strong>75,57%</strong></p></td>
+<td class="text-right"><p><strong>75,57%</strong></p></td>
+<td class="text-right"><p><strong>176</strong></p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Weighted Average</strong></p></td>
+<td class="text-right"><p><strong>75,57%</strong></p></td>
+<td class="text-right"><p><strong>75,57%</strong></p></td>
+<td class="text-right"><p><strong>75,57%</strong></p></td>
+<td class="text-right"><p><strong>176</strong></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Kedua kelas menunjukkan keseimbangan metrik yang merata pada kisaran ~75–76%.</p>
+</section>
+<section id="matriks-konfusi-confusion-matrix">
+<h2>7.4 Matriks Konfusi (<em>Confusion Matrix</em>)<a class="headerlink" href="#matriks-konfusi-confusion-matrix" title="Link to this heading">#</a></h2>
+<p>Matriks konfusi OOF (urutan label: <code class="docutils literal notranslate"><span class="pre">non_berisik</span></code>, <code class="docutils literal notranslate"><span class="pre">berisik</span></code>):</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>Label Aktual \ Prediksi Model</p></th>
@@ -507,19 +547,19 @@
 </thead>
 <tbody>
 <tr class="row-even"><td><p><strong>Aktual Non-berisik</strong></p></td>
-<td class="text-right"><p><strong>15</strong> (<em>True Negative</em>)</p></td>
-<td class="text-right"><p><strong>1</strong> (<em>False Positive</em>)</p></td>
-<td class="text-right"><p>16</p></td>
+<td class="text-right"><p><strong>67</strong> (<em>True Negative</em>)</p></td>
+<td class="text-right"><p><strong>21</strong> (<em>False Positive</em>)</p></td>
+<td class="text-right"><p>88</p></td>
 </tr>
 <tr class="row-odd"><td><p><strong>Aktual Berisik</strong></p></td>
-<td class="text-right"><p><strong>3</strong> (<em>False Negative</em>)</p></td>
-<td class="text-right"><p><strong>15</strong> (<em>True Positive</em>)</p></td>
-<td class="text-right"><p>18</p></td>
+<td class="text-right"><p><strong>22</strong> (<em>False Negative</em>)</p></td>
+<td class="text-right"><p><strong>66</strong> (<em>True Positive</em>)</p></td>
+<td class="text-right"><p>88</p></td>
 </tr>
 <tr class="row-even"><td><p><strong>Total Prediksi</strong></p></td>
-<td class="text-right"><p>18</p></td>
-<td class="text-right"><p>16</p></td>
-<td class="text-right"><p>34</p></td>
+<td class="text-right"><p>89</p></td>
+<td class="text-right"><p>87</p></td>
+<td class="text-right"><p><strong>176</strong></p></td>
 </tr>
 </tbody>
 </table>
@@ -527,39 +567,77 @@
 <figure class="align-center" id="fig-confusion-matrix">
 <a class="reference internal image-reference" href="_images/confusion_matrix.png"><img alt="_images/confusion_matrix.png" src="_images/confusion_matrix.png" style="width: 75%;" /></a>
 <figcaption>
-<p><span class="caption-number">Fig. 5 </span><span class="caption-text">Matriks konfusi Random Forest pada <em>held-out test set</em> (34 sampel: 15 TN, 1 FP, 3 FN, 15 TP).</span><a class="headerlink" href="#fig-confusion-matrix" title="Link to this image">#</a></p>
+<p><span class="caption-number">Fig. 5 </span><span class="caption-text">Confusion Matrix 5-fold StratifiedGroupKFold Out-of-Fold (67 TN, 21 FP, 22 FN, 66 TP).</span><a class="headerlink" href="#fig-confusion-matrix" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
-<p>Dari 34 data uji, model hanya melakukan 4 kesalahan klasifikasi:</p>
-<ul class="simple">
-<li><p>1 sampel non-berisik salah diprediksi sebagai berisik (<em>false positive</em>).</p></li>
-<li><p>3 sampel berisik salah diprediksi sebagai non-berisik (<em>false negative</em>).</p></li>
-</ul>
 </section>
 <section id="tingkat-kepentingan-fitur-feature-importance">
-<h2>7.4 Tingkat Kepentingan Fitur (<em>Feature Importance</em>)<a class="headerlink" href="#tingkat-kepentingan-fitur-feature-importance" title="Link to this heading">#</a></h2>
-<p>Analisis kontribusi fitur dihitung berdasarkan penurunan ketidakmurnian Gini (<em>mean decrease in impurity</em>) pada seluruh pohon keputusan di dalam model Random Forest:</p>
+<h2>7.5 Tingkat Kepentingan Fitur (<em>Feature Importance</em>)<a class="headerlink" href="#tingkat-kepentingan-fitur-feature-importance" title="Link to this heading">#</a></h2>
+<p>Berdasarkan <code class="docutils literal notranslate"><span class="pre">reports/feature_importance.csv</span></code> dari model final Random Forest, berikut adalah 10 fitur dengan kontribusi terbesar (<em>mean decrease in impurity</em>):</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-right"><p>Peringkat</p></th>
+<th class="head"><p>Nama Fitur</p></th>
+<th class="head text-right"><p>Nilai Importance</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-right"><p>1</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">rms_mean</span></code></p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">0,2022</span></code></p></td>
+</tr>
+<tr class="row-odd"><td class="text-right"><p>2</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">mfcc_1_mean</span></code></p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">0,1765</span></code></p></td>
+</tr>
+<tr class="row-even"><td class="text-right"><p>3</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">mfcc_5_mean</span></code></p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">0,0905</span></code></p></td>
+</tr>
+<tr class="row-odd"><td class="text-right"><p>4</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">mfcc_3_mean</span></code></p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">0,0819</span></code></p></td>
+</tr>
+<tr class="row-even"><td class="text-right"><p>5</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">mfcc_6_mean</span></code></p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">0,0545</span></code></p></td>
+</tr>
+<tr class="row-odd"><td class="text-right"><p>6</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">mfcc_7_mean</span></code></p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">0,0499</span></code></p></td>
+</tr>
+<tr class="row-even"><td class="text-right"><p>7</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">zcr_mean</span></code></p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">0,0455</span></code></p></td>
+</tr>
+<tr class="row-odd"><td class="text-right"><p>8</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">centroid_mean</span></code></p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">0,0434</span></code></p></td>
+</tr>
+<tr class="row-even"><td class="text-right"><p>9</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">mfcc_9_mean</span></code></p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">0,0414</span></code></p></td>
+</tr>
+<tr class="row-odd"><td class="text-right"><p>10</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">mfcc_11_mean</span></code></p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">0,0365</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
 <figure class="align-center" id="fig-feature-importance">
 <a class="reference internal image-reference" href="_images/feature_importance.png"><img alt="_images/feature_importance.png" src="_images/feature_importance.png" style="width: 85%;" /></a>
 <figcaption>
-<p><span class="caption-number">Fig. 6 </span><span class="caption-text">Tingkat kepentingan 32 fitur akustik pada model Random Forest. Statistik koefisien MFCC dan energi RMS mendominasi pemisahan percabangan pohon.</span><a class="headerlink" href="#fig-feature-importance" title="Link to this image">#</a></p>
+<p><span class="caption-number">Fig. 6 </span><span class="caption-text">Sepuluh fitur dengan nilai <em>Feature Importance</em> tertinggi pada model Random Forest.</span><a class="headerlink" href="#fig-feature-importance" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
-<p>Berdasarkan berkas <code class="docutils literal notranslate"><span class="pre">reports/feature_importance.csv</span></code>, fitur-fitur yang menduduki peringkat teratas antara lain:</p>
-<ul class="simple">
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">rms_mean</span></code></strong> dan <strong><code class="docutils literal notranslate"><span class="pre">rms_std</span></code></strong>: Menjadi pembeda primer tingkat energi amplitudo.</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">mfcc_01_mean</span></code></strong>, <strong><code class="docutils literal notranslate"><span class="pre">mfcc_02_mean</span></code></strong>, dan <strong><code class="docutils literal notranslate"><span class="pre">mfcc_03_mean</span></code></strong>: Menangkap kontur selubung spektral frekuensi rendah hingga menengah.</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">spectral_centroid_mean</span></code></strong>: Memberikan informasi bobot frekuensi tinggi yang membedakan desis kebisingan dengan keheningan ruangan.</p></li>
-</ul>
 </section>
-<section id="keterbatasan-evaluasi-evaluation-limitations">
-<h2>7.5 Keterbatasan Evaluasi (<em>Evaluation Limitations</em>)<a class="headerlink" href="#keterbatasan-evaluasi-evaluation-limitations" title="Link to this heading">#</a></h2>
-<p>Dalam menafsirkan capaian metrik di atas, terdapat beberapa keterbatasan metodologis yang harus diperhatikan secara jujur:</p>
+<section id="keterbatasan-evaluasi">
+<h2>7.6 Keterbatasan Evaluasi<a class="headerlink" href="#keterbatasan-evaluasi" title="Link to this heading">#</a></h2>
 <ol class="arabic simple">
-<li><p><strong>Ukuran Data Uji</strong>: Partisi data uji hanya mencakup 34 sampel dari 6 kelompok sumber. Jumlah ini relatif terbatas sehingga satu kesalahan klasifikasi memiliki bobot persentase sebesar ~2,94%.</p></li>
-<li><p><strong>Kesenjangan Metrik (<em>Metric Gap</em>)</strong>: Nilai Macro F1 pada validasi silang internal adalah 73,23%, sedangkan pada held-out test set mencapai 88,24%. Perbedaan ini menunjukkan bahwa performa model cukup sensitif terhadap kelompok sumber rekaman yang dialokasikan.</p></li>
-<li><p><strong>Validasi Semantik Label</strong>: Label target berasal langsung dari pengelompokan folder oleh mahasiswa pengunggah (<code class="docutils literal notranslate"><span class="pre">berisik</span></code> dan <code class="docutils literal notranslate"><span class="pre">non_berisik</span></code>) dan <strong>belum diverifikasi secara manual satu per satu</strong> oleh ahli akustik. Evaluasi ini mengukur tingkat keselarasan (<em>agreement</em>) model terhadap label sumber, bukan kebenaran absolut semantik audio.</p></li>
-<li><p><strong>Generalisasi ke Kondisi Nyata</strong>: Dataset berasal dari lingkungan mahasiswa perkuliahan tertentu dan belum tentu mewakili seluruh ragam kebisingan industri, lalu lintas ekstrem, atau akustik ruangan khusus lainnya.</p></li>
+<li><p><strong>Label Belum Diverifikasi Manual Seluruhnya</strong>: Evaluasi mengukur kesesuaian prediksi model terhadap label folder sumber yang diberikan kelas, bukan <em>ground-truth</em> semantik yang telah diaudit satu per satu secara manual.</p></li>
+<li><p><strong>Satu Konflik Lintas-Kelas Dikeluarkan</strong>: Dua berkas identik milik <code class="docutils literal notranslate"><span class="pre">24-034</span></code> yang memiliki label berlawanan dikeluarkan sementara sampai label aslinya terkonfirmasi.</p></li>
+<li><p><strong>Perbedaan Durasi Training vs Live</strong>: Audio pelatihan berdurasi panjang (~30 detik), sedangkan inferensi mikrofon langsung menggunakan jendela bergulir yang lebih pendek (default 10 detik) dan bergantung pada kualitas perangkat mikrofon serta akustik ruangan.</p></li>
 </ol>
 </section>
 </section>
@@ -608,7 +686,7 @@
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">Deployment — Sistem Inferensi Aplikasi Web Streamlit</p>
+        <p class="prev-next-title">Deployment — Sistem Inferensi Aplikasi Web Streamlit &amp; Docker</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>
@@ -630,11 +708,12 @@
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hasil-evaluasi-pada-held-out-test-set">7.1 Hasil Evaluasi pada Held-out Test Set</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#laporan-klasifikasi-per-kelas-classification-report">7.2 Laporan Klasifikasi per Kelas (<em>Classification Report</em>)</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#analisis-matriks-konfusi-confusion-matrix">7.3 Analisis Matriks Konfusi (<em>Confusion Matrix</em>)</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tingkat-kepentingan-fitur-feature-importance">7.4 Tingkat Kepentingan Fitur (<em>Feature Importance</em>)</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#keterbatasan-evaluasi-evaluation-limitations">7.5 Keterbatasan Evaluasi (<em>Evaluation Limitations</em>)</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ringkasan-metrik-evaluasi-keseluruhan-oof">7.1 Ringkasan Metrik Evaluasi Keseluruhan (OOF)</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#performa-per-fold">7.2 Performa per Fold</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#laporan-klasifikasi-per-kelas-classification-report">7.3 Laporan Klasifikasi per Kelas (<em>Classification Report</em>)</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#matriks-konfusi-confusion-matrix">7.4 Matriks Konfusi (<em>Confusion Matrix</em>)</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tingkat-kepentingan-fitur-feature-importance">7.5 Tingkat Kepentingan Fitur (<em>Feature Importance</em>)</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#keterbatasan-evaluasi">7.6 Keterbatasan Evaluasi</a></li>
 </ul>
   </nav></div>
 
@@ -649,7 +728,7 @@
   <div class="footer-item">
     
 <p class="component-author">
-By Tim Proyek Sains Data
+By Kelompok 1 — Mata Kuliah Penambangan Sains Data (PSD-A)
 </p>
 
   </div>

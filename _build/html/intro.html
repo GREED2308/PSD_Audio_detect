@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Sistem Klasifikasi Audio Berisik dan Non-berisik &#8212; Sistem Klasifikasi Audio Berisik dan Non-berisik</title>
+    <title>Sistem Klasifikasi Audio Berisik dan Non-berisik &#8212; PSD Audio Detect — Klasifikasi Audio Berisik dan Non-berisik</title>
   
   
   
@@ -34,7 +34,7 @@
     <link rel="stylesheet" type="text/css" href="_static/styles/sphinx-book-theme.css?v=3c74b3bc" />
     <link rel="stylesheet" type="text/css" href="_static/togglebutton.css?v=9c3e77be" />
     <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
-    <link rel="stylesheet" type="text/css" href="_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css?v=8cd3d715" />
+    <link rel="stylesheet" type="text/css" href="_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
     <link rel="stylesheet" type="text/css" href="_static/sphinx-thebe.css?v=4fa983c6" />
     <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=95c83b7e" />
   
@@ -200,8 +200,8 @@
       
     
     
-    <img src="_static/feature_importance.png" class="logo__image only-light" alt="Sistem Klasifikasi Audio Berisik dan Non-berisik - Home"/>
-    <img src="_static/feature_importance.png" class="logo__image only-dark pst-js-only" alt="Sistem Klasifikasi Audio Berisik dan Non-berisik - Home"/>
+    <img src="_static/feature_importance.png" class="logo__image only-light" alt="PSD Audio Detect — Klasifikasi Audio Berisik dan Non-berisik - Home"/>
+    <img src="_static/feature_importance.png" class="logo__image only-dark pst-js-only" alt="PSD Audio Detect — Klasifikasi Audio Berisik dan Non-berisik - Home"/>
   
   
 </a></div>
@@ -407,17 +407,27 @@
                   
   <section class="tex2jax_ignore mathjax_ignore" id="sistem-klasifikasi-audio-berisik-dan-non-berisik">
 <h1>Sistem Klasifikasi Audio Berisik dan Non-berisik<a class="headerlink" href="#sistem-klasifikasi-audio-berisik-dan-non-berisik" title="Link to this heading">#</a></h1>
-<p><strong>Klasifikasi Audio Suara Sekitar Menggunakan Ekstraksi Fitur Librosa dan Random Forest</strong></p>
+<p><strong>PSD Audio Detect — Klasifikasi Suara Sekitar Menggunakan Ekstraksi Fitur Librosa dan Random Forest</strong></p>
 <ul class="simple">
-<li><p><strong>Mata Kuliah:</strong> Proyek Sains Data (PSD)</p></li>
-<li><p><strong>Anggota Kelompok:</strong> 4 orang — [perlu diisi kelompok]</p></li>
-<li><p><strong>Dataset:</strong> Rekaman audio lingkungan (berisik dan non-berisik) dari Google Drive kelas</p></li>
-<li><p><strong>Metodologi:</strong> CRISP-DM (<em>Cross-Industry Standard Process for Data Mining</em>) <span class="bibtex-citation" id="id1">[<a class="reference internal" href="conclusion.html#id9" title="Pete Chapman, Julian Clinton, Randy Kerber, Thomas Khabaza, Thomas Reinartz, Colin Shearer, and Rüdiger Wirth. Crisp-dm 1.0: step-by-step data mining guide. SPSS inc, 9:1–73, 2000.">CCK+00</a>]</span></p></li>
+<li><p><strong>Mata Kuliah:</strong> Penambangan Sains Data (PSD-A)</p></li>
+<li><p><strong>Kelompok:</strong> Kelompok 1</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">24-100</span></code> — Verdi Setyawan Ardiansyah Putra</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">24-125</span></code> — Triswanti Jannatul Ma’wa</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">24-137</span></code> — Deo Candra Saputra</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">24-123</span></code> — Alghifari Amar Mukhasyafah</p></li>
+</ul>
+</li>
+<li><p><strong>Repositori:</strong> <a class="reference external" href="https://github.com/GREED2308/PSD_Audio_detect">github.com/GREED2308/PSD_Audio_detect</a></p></li>
+<li><p><strong>Dataset:</strong> 200 rekaman MP3 (100 berisik dan 100 non-berisik) kelas PSD-A</p></li>
+<li><p><strong>Metodologi:</strong> CRISP-DM (<em>Cross-Industry Standard Process for Data Mining</em>) <span class="bibtex-citation" id="id1">[<a class="reference internal" href="conclusion.html#id6" title="Pete Chapman, Julian Clinton, Randy Kerber, Thomas Khabaza, Thomas Reinartz, Colin Shearer, and Rüdiger Wirth. Crisp-dm 1.0: step-by-step data mining guide. SPSS inc, 9:1–73, 2000.">CCK+00</a>]</span></p></li>
 </ul>
 <hr class="docutils" />
 <section id="ringkasan-proyek">
 <h2>Ringkasan Proyek<a class="headerlink" href="#ringkasan-proyek" title="Link to this heading">#</a></h2>
-<p>Proyek ini membangun pipeline klasifikasi audio dua kelas dari tahap Business Understanding sampai Deployment dengan metodologi CRISP-DM. Audio diproses menjadi mono dengan sample rate 16 kHz, lalu direpresentasikan oleh 32 fitur akustik yang mencakup RMS, <em>spectral centroid</em>, <em>zero-crossing rate</em>, dan 13 koefisien MFCC beserta statistik <em>mean</em> dan <em>standard deviation</em> <span class="bibtex-citation" id="id2">[<a class="reference internal" href="conclusion.html#id7" title="Brian McFee, Vincent Lostanlen, Anton Metsai, Matt McVicar, Stefan Balke, Carl Thomé, Colin Raffel, Frank Zalkow, Ayoub Malek, Dana, Kyungyun Lee, Oriol Nieto, Dan Ellis, Ryuichi Yamamoto, Rachel Bittner, Fabian-Robert Stöter, Adrian Holovaty, Keunwoo Choi, Matt Vollrath, and Ziyao Wei. Librosa: audio and music signal analysis in python. In Proceedings of the 19th Python in Science Conference, 40–47. 2020. doi:10.25080/Majora-342d178e-007.">MLM+20</a>]</span>. Model Random Forest <span class="bibtex-citation" id="id3">[<a class="reference internal" href="conclusion.html#id6" title="Fabian Pedregosa, Gaël Varoquaux, Alexandre Gramfort, Vincent Michel, Bertrand Thirion, Olivier Grisel, Mathieu Blondel, Peter Prettenhofer, Ron Weiss, Vincent Dubourg, Jake Vanderplas, Alexandre Passos, David Cournapeau, Matthieu Brucher, Matthieu Perrot, and Édouard Duchesnay. Scikit-learn: machine learning in python. Journal of Machine Learning Research, 12:2825–2830, 2011.">PVG+11</a>]</span> dilatih menggunakan data yang telah dideduplikasi. Pemisahan data dilakukan berdasarkan kelompok sumber rekaman agar rekaman dari sumber yang sama tidak tersebar ke data latih dan uji untuk mencegah kebocoran data (<em>data leakage</em>). Dataset awal memuat 207 entri (104 berisik dan 103 non-berisik). Audit menemukan 18 kelompok konten identik yang melibatkan 41 entri serta satu <em>hash</em> yang memiliki label bertentangan. Setelah salinan identik dalam label yang sama dipertahankan satu wakilnya dan konflik lintas kelas dikeluarkan sementara, diperoleh 183 sampel unik: 92 berisik dan 91 non-berisik. Dalam eksperimen ini, Random Forest dengan parameter hasil pencarian memberikan <em>accuracy</em> 88,24%, <em>balanced accuracy</em> 88,54%, dan <em>macro F1</em> 88,24% pada satu <em>hold-out test set</em> berisi 34 sampel. Nilai <em>macro F1</em> rata-rata terbaik pada <em>grouped cross-validation</em> internal adalah 73,23%, sedangkan <em>baseline</em> mayoritas menghasilkan <em>accuracy</em> 47,06% pada <em>test set</em> yang sama. Model ini kemudian diintegrasikan ke dalam aplikasi web Streamlit dengan koneksi WebRTC <span class="bibtex-citation" id="id4">[<a class="reference internal" href="conclusion.html#id8" title="Yuichiro Tsuchiya. Streamlit-webrtc: real-time video and audio processing for streamlit. https://github.com/whitphx/streamlit-webrtc, 2021.">Tsu21</a>]</span> untuk klasifikasi audio mikrofon secara langsung.</p>
+<p>Proyek <strong>PSD Audio Detect</strong> membangun pipeline klasifikasi audio dua kelas (<code class="docutils literal notranslate"><span class="pre">berisik</span></code> dan <code class="docutils literal notranslate"><span class="pre">non_berisik</span></code>) dari tahap <em>Business Understanding</em> hingga <em>Deployment</em> menggunakan metodologi CRISP-DM. Audio diproses menjadi <strong>mono</strong> dengan <em>sample rate</em> <strong>22.050 Hz</strong>, lalu direpresentasikan oleh <strong>16 fitur statistik rata-rata (<em>mean</em>)</strong> menggunakan Librosa <span class="bibtex-citation" id="id2">[<a class="reference internal" href="conclusion.html#id4" title="Brian McFee, Vincent Lostanlen, Anton Metsai, Matt McVicar, Stefan Balke, Carl Thomé, Colin Raffel, Frank Zalkow, Ayoub Malek, Dana, Kyungyun Lee, Oriol Nieto, Dan Ellis, Ryuichi Yamamoto, Rachel Bittner, Fabian-Robert Stöter, Adrian Holovaty, Keunwoo Choi, Matt Vollrath, and Ziyao Wei. Librosa: audio and music signal analysis in python. In Proceedings of the 19th Python in Science Conference, 40–47. 2020. doi:10.25080/Majora-342d178e-007.">MLM+20</a>]</span>, yaitu <code class="docutils literal notranslate"><span class="pre">rms_mean</span></code>, <code class="docutils literal notranslate"><span class="pre">centroid_mean</span></code>, <code class="docutils literal notranslate"><span class="pre">zcr_mean</span></code>, serta <code class="docutils literal notranslate"><span class="pre">mfcc_1_mean</span></code> hingga <code class="docutils literal notranslate"><span class="pre">mfcc_13_mean</span></code>.</p>
+<p>Dataset awal berisi <strong>200 entri</strong> (100 berisik dan 100 non-berisik) pada <code class="docutils literal notranslate"><span class="pre">data/dataset_fitur_suara_original.csv</span></code>. Audit integritas berbasis <em>hash</em> SHA-256 (<code class="docutils literal notranslate"><span class="pre">prepare_dataset.py</span></code>) menemukan <strong>18 kelompok konten identik</strong> (17 kelompok duplikasi intra-kelas dan 1 konflik lintas-kelas pada <code class="docutils literal notranslate"><span class="pre">24-034</span></code>). Setelah 22 salinan berlebih dalam kelas yang sama dihapus dan 2 entri konflik lintas-kelas dikeluarkan sementara, diperoleh <strong>176 sampel bersih yang seimbang</strong>: <strong>88 berisik</strong> dan <strong>88 non-berisik</strong> dari <strong>35 kelompok sumber perekam</strong> (<code class="docutils literal notranslate"><span class="pre">source_student_id</span></code>).</p>
+<p>Model <strong><code class="docutils literal notranslate"><span class="pre">RandomForestClassifier</span></code></strong> <span class="bibtex-citation" id="id3">[<a class="reference internal" href="conclusion.html#id3" title="Fabian Pedregosa, Gaël Varoquaux, Alexandre Gramfort, Vincent Michel, Bertrand Thirion, Olivier Grisel, Mathieu Blondel, Peter Prettenhofer, Ron Weiss, Vincent Dubourg, Jake Vanderplas, Alexandre Passos, David Cournapeau, Matthieu Brucher, Matthieu Perrot, and Édouard Duchesnay. Scikit-learn: machine learning in python. Journal of Machine Learning Research, 12:2825–2830, 2011.">PVG+11</a>]</span> (<code class="docutils literal notranslate"><span class="pre">n_estimators=200</span></code>, <code class="docutils literal notranslate"><span class="pre">min_samples_leaf=4</span></code>, <code class="docutils literal notranslate"><span class="pre">max_features='sqrt'</span></code>, <code class="docutils literal notranslate"><span class="pre">class_weight='balanced'</span></code>, <code class="docutils literal notranslate"><span class="pre">random_state=42</span></code>) dievaluasi menggunakan skema <strong>5-fold <code class="docutils literal notranslate"><span class="pre">StratifiedGroupKFold</span></code></strong> <em>out-of-fold</em> berdasarkan <code class="docutils literal notranslate"><span class="pre">source_student_id</span></code> (0 tumpang-tindih kelompok antara data latih dan uji). Evaluasi menghasilkan <strong>Accuracy 75,57%</strong>, <strong>Balanced Accuracy 75,57%</strong>, <strong>Macro Precision 75,57%</strong>, <strong>Macro Recall 75,57%</strong>, dan <strong>Macro F1-score 75,57%</strong>. Model final kemudian dilatih ulang pada seluruh 176 sampel bersih, disimpan ke <code class="docutils literal notranslate"><span class="pre">models/random_forest.joblib</span></code>, dan diintegrasikan ke aplikasi web <strong>Streamlit + WebRTC</strong> <span class="bibtex-citation" id="id4">[<a class="reference internal" href="conclusion.html#id5" title="Yuichiro Tsuchiya. Streamlit-webrtc: real-time video and audio processing for streamlit. https://github.com/whitphx/streamlit-webrtc, 2021.">Tsu21</a>]</span> yang dikemas dengan <strong>Docker Compose</strong> (port <code class="docutils literal notranslate"><span class="pre">8001:8080</span></code>) untuk deteksi suara mikrofon secara langsung.</p>
 </section>
 <hr class="docutils" />
 <section id="daftar-isi">
@@ -511,7 +521,7 @@
   <div class="footer-item">
     
 <p class="component-author">
-By Tim Proyek Sains Data
+By Kelompok 1 — Mata Kuliah Penambangan Sains Data (PSD-A)
 </p>
 
   </div>

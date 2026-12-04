@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Data Understanding — Deskripsi Dataset dan Eksplorasi Awal &#8212; Sistem Klasifikasi Audio Berisik dan Non-berisik</title>
+    <title>Data Understanding — Deskripsi Dataset dan Eksplorasi Awal &#8212; PSD Audio Detect — Klasifikasi Audio Berisik dan Non-berisik</title>
   
   
   
@@ -34,7 +34,7 @@
     <link rel="stylesheet" type="text/css" href="_static/styles/sphinx-book-theme.css?v=3c74b3bc" />
     <link rel="stylesheet" type="text/css" href="_static/togglebutton.css?v=9c3e77be" />
     <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
-    <link rel="stylesheet" type="text/css" href="_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css?v=8cd3d715" />
+    <link rel="stylesheet" type="text/css" href="_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
     <link rel="stylesheet" type="text/css" href="_static/sphinx-thebe.css?v=4fa983c6" />
     <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=95c83b7e" />
   
@@ -197,8 +197,8 @@
       
     
     
-    <img src="_static/feature_importance.png" class="logo__image only-light" alt="Sistem Klasifikasi Audio Berisik dan Non-berisik - Home"/>
-    <img src="_static/feature_importance.png" class="logo__image only-dark pst-js-only" alt="Sistem Klasifikasi Audio Berisik dan Non-berisik - Home"/>
+    <img src="_static/feature_importance.png" class="logo__image only-light" alt="PSD Audio Detect — Klasifikasi Audio Berisik dan Non-berisik - Home"/>
+    <img src="_static/feature_importance.png" class="logo__image only-dark pst-js-only" alt="PSD Audio Detect — Klasifikasi Audio Berisik dan Non-berisik - Home"/>
   
   
 </a></div>
@@ -389,10 +389,10 @@
             </div>
             <nav aria-label="Page">
                 <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#asal-dan-jumlah-data">2.1 Asal dan Jumlah Data</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#distribusi-durasi-rekaman">2.2 Distribusi Durasi Rekaman</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#audit-duplikasi-dan-konflik-label">2.3 Audit Duplikasi dan Konflik Label</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#visualisasi-eksploratif">2.4 Visualisasi Eksploratif</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#asal-dan-struktur-dataset-awal">2.1 Asal dan Struktur Dataset Awal</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#audit-duplikasi-dan-konflik-label-sha-256">2.2 Audit Duplikasi dan Konflik Label (SHA-256)</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#distribusi-dataset-bersih-setelah-audit">2.3 Distribusi Dataset Bersih Setelah Audit</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#karakteristik-nilai-fitur-utama">2.4 Karakteristik Nilai Fitur Utama</a></li>
 </ul>
             </nav>
         </div>
@@ -406,113 +406,115 @@
                   
   <section class="tex2jax_ignore mathjax_ignore" id="data-understanding-deskripsi-dataset-dan-eksplorasi-awal">
 <h1>Data Understanding — Deskripsi Dataset dan Eksplorasi Awal<a class="headerlink" href="#data-understanding-deskripsi-dataset-dan-eksplorasi-awal" title="Link to this heading">#</a></h1>
-<p>Tahap <em>Data Understanding</em> berfokus pada pengenalan dataset audio mentah, identifikasi format fisik, pemeriksaan distribusi karakteristik temporal, serta audit terhadap keaslian dan konsistensi label rekaman.</p>
-<section id="asal-dan-jumlah-data">
-<h2>2.1 Asal dan Jumlah Data<a class="headerlink" href="#asal-dan-jumlah-data" title="Link to this heading">#</a></h2>
-<p>Dataset proyek ini bersumber dari kontribusi mahasiswa dalam kelas perkuliahan Proyek Sains Data yang dihimpun dalam dua berkas arsip terkompresi melalui Google Drive kelas. Audit awal terhadap dataset mentah menghasilkan rincian kuantitatif sebagai berikut:</p>
+<p>Tahap <em>Data Understanding</em> berfokus pada pengenalan dataset awal, struktur tabel fitur, distribusi kelas, serta audit integritas menggunakan <em>fingerprint</em> SHA-256.</p>
+<section id="asal-dan-struktur-dataset-awal">
+<h2>2.1 Asal dan Struktur Dataset Awal<a class="headerlink" href="#asal-dan-struktur-dataset-awal" title="Link to this heading">#</a></h2>
+<p>Dataset proyek bersumber dari kontribusi mahasiswa kelas Penambangan Sains Data (PSD-A) yang terdiri atas dua arsip audio MP3 (<code class="docutils literal notranslate"><span class="pre">berisik</span></code> dan <code class="docutils literal notranslate"><span class="pre">non_berisik</span></code>) beserta berkas fitur hasil ekstraksi <code class="docutils literal notranslate"><span class="pre">data/dataset_fitur_suara_original.csv</span></code>.</p>
+<p>Audit awal pada <code class="docutils literal notranslate"><span class="pre">data/dataset_manifest.csv</span></code> dan <code class="docutils literal notranslate"><span class="pre">data/dataset_audit_summary.json</span></code> menunjukkan rincian sebagai berikut:</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>Kelas Target</p></th>
+<th class="head"><p>Kode Label CSV</p></th>
 <th class="head text-right"><p>Jumlah Entri Awal</p></th>
 <th class="head text-right"><p>Persentase</p></th>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>Berisik</p></td>
-<td class="text-right"><p>104</p></td>
-<td class="text-right"><p>50,24%</p></td>
+<tr class="row-even"><td><p>Berisik (<code class="docutils literal notranslate"><span class="pre">berisik</span></code>)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">1</span></code></p></td>
+<td class="text-right"><p>100</p></td>
+<td class="text-right"><p>50,00%</p></td>
 </tr>
-<tr class="row-odd"><td><p>Non-berisik</p></td>
-<td class="text-right"><p>103</p></td>
-<td class="text-right"><p>49,76%</p></td>
+<tr class="row-odd"><td><p>Non-berisik (<code class="docutils literal notranslate"><span class="pre">non_berisik</span></code>)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0</span></code></p></td>
+<td class="text-right"><p>100</p></td>
+<td class="text-right"><p>50,00%</p></td>
 </tr>
 <tr class="row-even"><td><p><strong>Total</strong></p></td>
-<td class="text-right"><p><strong>207</strong></p></td>
+<td><p></p></td>
+<td class="text-right"><p><strong>200</strong></p></td>
 <td class="text-right"><p><strong>100,00%</strong></p></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>Seluruh 207 berkas audio berhasil didekode secara tuntas pada proses audit awal. Kendati mayoritas berkas menggunakan ekstensi nama <code class="docutils literal notranslate"><span class="pre">.mp3</span></code>, inspeksi struktur <em>container</em> dan <em>codec</em> riil menunjukkan keberagaman format berkas sebagai berikut:</p>
+<p>Pemeriksaan konsistensi antara CSV fitur dan arsip MP3 memastikan:</p>
 <ul class="simple">
-<li><p><strong>204 berkas</strong>: Terverifikasi sebagai format MPEG Audio (MP3).</p></li>
-<li><p><strong>2 berkas</strong>: Berformat Advanced Audio Coding (AAC).</p></li>
-<li><p><strong>1 berkas</strong>: Merupakan <em>container</em> QuickTime/MOV/MP4 dengan <em>stream</em> audio berkodek AAC.</p></li>
+<li><p>Seluruh <strong>200 nama file</strong> pada <code class="docutils literal notranslate"><span class="pre">data/dataset_fitur_suara_original.csv</span></code> cocok dengan 200 berkas audio di dalam dua arsip ZIP.</p></li>
+<li><p>Tabel awal memiliki dimensi <strong>200 baris × 18 kolom</strong> (<code class="docutils literal notranslate"><span class="pre">nama_file</span></code>, 16 fitur numerik kontinu, dan <code class="docutils literal notranslate"><span class="pre">label</span></code>).</p></li>
+<li><p>Tidak ditemukan nilai kosong (<em>missing cells</em> = <strong>0</strong>) maupun baris CSV yang terduplikasi persis secara teks (<em>duplicate rows</em> = <strong>0</strong>).</p></li>
+<li><p>Teridentifikasi sebanyak <strong>35 ID sumber mahasiswa</strong> (<code class="docutils literal notranslate"><span class="pre">student_id</span></code>) unik dari pola penamaan berkas.</p></li>
 </ul>
-<p>Temuan ini membuktikan bahwa pipeline pemrosesan tidak boleh hanya bergantung pada ekstensi berkas visual, melainkan harus memanfaatkan pustaka decoding yang mampu membaca struktur internal berkas (<em>magic bytes</em>).</p>
-<p>Selain variasi format, parameter akustik dasar rekaman juga menunjukkan keragaman yang signifikan sebelum standardisasi:</p>
-<ul class="simple">
-<li><p><strong>Sample Rate Sumber</strong>: 129 berkas memiliki <em>sample rate</em> 48.000 Hz, 72 berkas sebesar 44.100 Hz, dan 6 berkas sebesar 16.000 Hz.</p></li>
-<li><p><strong>Konfigurasi Kanal</strong>: 147 berkas memiliki dua saluran audio (stereo), sedangkan 60 berkas memiliki satu saluran (mono).</p></li>
-</ul>
+<figure class="align-center" id="fig-raw-class-dist">
+<a class="reference internal image-reference" href="_images/raw_class_distribution.png"><img alt="_images/raw_class_distribution.png" src="_images/raw_class_distribution.png" style="width: 75%;" /></a>
+<figcaption>
+<p><span class="caption-number">Fig. 1 </span><span class="caption-text">Distribusi kelas pada dataset awal (200 berkas MP3: 100 Berisik dan 100 Non-berisik).</span><a class="headerlink" href="#fig-raw-class-dist" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
 </section>
-<section id="distribusi-durasi-rekaman">
-<h2>2.2 Distribusi Durasi Rekaman<a class="headerlink" href="#distribusi-durasi-rekaman" title="Link to this heading">#</a></h2>
-<p>Analisis durasi rekaman audio mentah dihitung untuk masing-masing kelas target. Hasil statistik deskriptif disajikan pada tabel berikut:</p>
+<section id="audit-duplikasi-dan-konflik-label-sha-256">
+<h2>2.2 Audit Duplikasi dan Konflik Label (SHA-256)<a class="headerlink" href="#audit-duplikasi-dan-konflik-label-sha-256" title="Link to this heading">#</a></h2>
+<p>Meskipun nama file pada CSV berbeda-beda, pemeriksaan integritas isi biner menggunakan <em>hash fingerprinting</em> <strong>SHA-256</strong> (<code class="docutils literal notranslate"><span class="pre">data/duplicate_audit.csv</span></code>) mengungkap adanya berkas audio dengan isi identik:</p>
+<ul class="simple">
+<li><p>Dari <strong>200 entri awal</strong>, terdapat <strong>177 nilai hash SHA-256 unik</strong>.</p></li>
+<li><p>Terdeteksi <strong>18 kelompok konten byte-identik</strong>, yang terbagi menjadi:</p>
+<ol class="arabic simple">
+<li><p><strong>17 kelompok duplikasi intra-kelas (<em>duplicate_same_label</em>)</strong>: Melibatkan <strong>39 entri</strong> yang memiliki isi biner sama persis di dalam kelas label yang sama (sehingga terdapat <strong>22 salinan berlebih</strong> — 11 pada kelas <code class="docutils literal notranslate"><span class="pre">berisik</span></code> dan 11 pada kelas <code class="docutils literal notranslate"><span class="pre">non_berisik</span></code>).</p></li>
+<li><p><strong>1 kelompok konflik lintas-kelas (<em>conflicting_label</em>)</strong>: Satu nilai hash SHA-256 (<code class="docutils literal notranslate"><span class="pre">c963e6beecaa3b2cff4db82b8f86aafa4e50ab33ea7065e1bf73ee954a63830e</span></code>) muncul pada dua berkas dengan label yang bertentangan:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">24-034</span> <span class="pre">berisik</span> <span class="pre">1.mp3</span></code> (label <code class="docutils literal notranslate"><span class="pre">berisik</span></code>)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">24-034</span> <span class="pre">non-berisik</span> <span class="pre">1.mp3</span></code> (label <code class="docutils literal notranslate"><span class="pre">non_berisik</span></code>)</p></li>
+</ul>
+</li>
+</ol>
+</li>
+</ul>
+<p>Karena kedua berkas konflik identik hingga tingkat biner, label sebenarnya tidak dapat dipastikan dari metadata saja sehingga kedua entri tersebut dikeluarkan sementara dari matriks pemodelan. Sementara untuk 17 kelompok duplikasi dalam kelas yang sama, dipertahankan satu perwakilan per hash agar model tidak bias terhadap konten yang berulang.</p>
+</section>
+<section id="distribusi-dataset-bersih-setelah-audit">
+<h2>2.3 Distribusi Dataset Bersih Setelah Audit<a class="headerlink" href="#distribusi-dataset-bersih-setelah-audit" title="Link to this heading">#</a></h2>
+<p>Setelah pembersihan dijalankan oleh <code class="docutils literal notranslate"><span class="pre">prepare_dataset.py</span></code> menjadi <code class="docutils literal notranslate"><span class="pre">data/features_model.csv</span></code>, diperoleh <strong>176 sampel unik yang seimbang sempurna</strong>:</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
-<tr class="row-odd"><th class="head"><p>Kelas</p></th>
-<th class="head text-right"><p>Durasi Minimum</p></th>
-<th class="head text-right"><p>Median</p></th>
-<th class="head text-right"><p>Rata-rata (<em>Mean</em>)</p></th>
-<th class="head text-right"><p>Durasi Maksimum</p></th>
+<tr class="row-odd"><th class="head"><p>Kelas Target</p></th>
+<th class="head text-right"><p>Jumlah Awal</p></th>
+<th class="head text-right"><p>Konflik Lintas-Kelas Dikeluarkan</p></th>
+<th class="head text-right"><p>Salinan Intra-Kelas Dihapus</p></th>
+<th class="head text-right"><p>Jumlah Bersih</p></th>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>Berisik</p></td>
-<td class="text-right"><p>18,039 detik</p></td>
-<td class="text-right"><p>30,216 detik</p></td>
-<td class="text-right"><p>31,135 detik</p></td>
-<td class="text-right"><p>48,170 detik</p></td>
+<tr class="row-even"><td><p>Berisik (<code class="docutils literal notranslate"><span class="pre">berisik</span></code>)</p></td>
+<td class="text-right"><p>100</p></td>
+<td class="text-right"><p>1</p></td>
+<td class="text-right"><p>11</p></td>
+<td class="text-right"><p><strong>88</strong></p></td>
 </tr>
-<tr class="row-odd"><td><p>Non-berisik</p></td>
-<td class="text-right"><p>29,510 detik</p></td>
-<td class="text-right"><p>30,250 detik</p></td>
-<td class="text-right"><p>30,673 detik</p></td>
-<td class="text-right"><p>38,496 detik</p></td>
+<tr class="row-odd"><td><p>Non-berisik (<code class="docutils literal notranslate"><span class="pre">non_berisik</span></code>)</p></td>
+<td class="text-right"><p>100</p></td>
+<td class="text-right"><p>1</p></td>
+<td class="text-right"><p>11</p></td>
+<td class="text-right"><p><strong>88</strong></p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Total</strong></p></td>
+<td class="text-right"><p><strong>200</strong></p></td>
+<td class="text-right"><p><strong>2</strong></p></td>
+<td class="text-right"><p><strong>22</strong></p></td>
+<td class="text-right"><p><strong>176</strong></p></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>Berdasarkan tabel di atas, sebagian besar rekaman audio terpusat pada durasi sekitar 30 detik (median 30,2 detik). Dalam eksperimen pemodelan ini, setiap berkas audio utuh diperlakukan sebagai satu sampel pengamatan (<em>instance</em>) independen. Berkas tidak dipecah menjadi segmen-segmen pendek (<em>chunking</em>) guna menghindari korelasi spasio-temporal semu antar-segmen yang berasal dari rekaman yang sama.</p>
-</section>
-<section id="audit-duplikasi-dan-konflik-label">
-<h2>2.3 Audit Duplikasi dan Konflik Label<a class="headerlink" href="#audit-duplikasi-dan-konflik-label" title="Link to this heading">#</a></h2>
-<p>Integritas dataset diperiksa menggunakan teknik <em>hash fingerprinting</em> SHA-256 terhadap seluruh berkas audio mentah. Temuan audit menunjukkan:</p>
-<ul class="simple">
-<li><p>Dari 207 entri awal, teridentifikasi sebanyak <strong>184 nilai hash SHA-256 unik</strong>.</p></li>
-<li><p>Ditemukan <strong>18 kelompok duplikasi byte-identik</strong> yang mencakup total <strong>41 entri berkas</strong>.</p></li>
-<li><p>Sebanyak <strong>17 kelompok duplikat</strong> berada dalam kelas label yang konsisten (<em>intra-class duplicate</em>).</p></li>
-<li><p>Ditemukan <strong>1 kelompok duplikat yang memiliki konflik label antar-kelas (<em>cross-label conflict</em>)</strong>, di mana satu nilai hash byte yang sama persis muncul pada dua nama berkas dengan label berlawanan:</p>
-<ol class="arabic simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">24-034</span> <span class="pre">berisik</span> <span class="pre">1.mp3</span></code> (diberi label folder <code class="docutils literal notranslate"><span class="pre">berisik</span></code>)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">24-034</span> <span class="pre">non-berisik</span> <span class="pre">1.mp3</span></code> (diberi label folder <code class="docutils literal notranslate"><span class="pre">non_berisik</span></code>)</p></li>
-</ol>
-</li>
-</ul>
-<p>Karena kedua berkas tersebut identik hingga level biner (<em>byte-for-byte</em>), metadata rekaman saja tidak dapat memastikan kebenaran semantiknya tanpa verifikasi langsung dari pemilik rekaman. Oleh sebab itu, kedua berkas yang berkonflik tersebut dikeluarkan sementara dari matriks pemodelan. Sementara itu, untuk 17 kelompok duplikat dalam kelas yang sama, dipertahankan satu representasi berkas unik secara deterministik agar konten yang sama tidak mendistorsi bobot pembelajaran model.</p>
-</section>
-<section id="visualisasi-eksploratif">
-<h2>2.4 Visualisasi Eksploratif<a class="headerlink" href="#visualisasi-eksploratif" title="Link to this heading">#</a></h2>
-<p>Berikut adalah representasi visual dari distribusi kelas dan karakteristik dataset:</p>
-<figure class="align-center" id="fig-raw-class-dist">
-<a class="reference internal image-reference" href="_images/raw_class_distribution.png"><img alt="_images/raw_class_distribution.png" src="_images/raw_class_distribution.png" style="width: 75%;" /></a>
-<figcaption>
-<p><span class="caption-number">Fig. 1 </span><span class="caption-text">Distribusi kelas pada dataset awal (207 rekaman mentah: 104 berisik dan 103 non-berisik).</span><a class="headerlink" href="#fig-raw-class-dist" title="Link to this image">#</a></p>
-</figcaption>
-</figure>
 <figure class="align-center" id="fig-cleaned-class-dist">
 <a class="reference internal image-reference" href="_images/cleaned_class_distribution.png"><img alt="_images/cleaned_class_distribution.png" src="_images/cleaned_class_distribution.png" style="width: 75%;" /></a>
 <figcaption>
-<p><span class="caption-number">Fig. 2 </span><span class="caption-text">Distribusi kelas setelah tahap deduplikasi dan eksklusi berkas konflik label (183 sampel unik: 92 berisik dan 91 non-berisik).</span><a class="headerlink" href="#fig-cleaned-class-dist" title="Link to this image">#</a></p>
+<p><span class="caption-number">Fig. 2 </span><span class="caption-text">Distribusi kelas setelah tahap deduplikasi SHA-256 dan eksklusi konflik label (176 sampel bersih: 88 Berisik dan 88 Non-berisik).</span><a class="headerlink" href="#fig-cleaned-class-dist" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
-<figure class="align-center" id="fig-duration-dist">
-<a class="reference internal image-reference" href="_images/duration_distribution.png"><img alt="_images/duration_distribution.png" src="_images/duration_distribution.png" style="width: 85%;" /></a>
-<figcaption>
-<p><span class="caption-number">Fig. 3 </span><span class="caption-text">Distribusi durasi rekaman audio untuk kategori berisik dan non-berisik, menunjukkan pemusatan data pada kisaran 30 detik.</span><a class="headerlink" href="#fig-duration-dist" title="Link to this image">#</a></p>
-</figcaption>
-</figure>
+</section>
+<section id="karakteristik-nilai-fitur-utama">
+<h2>2.4 Karakteristik Nilai Fitur Utama<a class="headerlink" href="#karakteristik-nilai-fitur-utama" title="Link to this heading">#</a></h2>
+<p>Berdasarkan 176 sampel bersih pada <code class="docutils literal notranslate"><span class="pre">data/features_model.csv</span></code>, fitur energi <code class="docutils literal notranslate"><span class="pre">rms_mean</span></code> menunjukkan kecenderungan pemisahan yang jelas antara kelas <code class="docutils literal notranslate"><span class="pre">berisik</span></code> (rata-rata <code class="docutils literal notranslate"><span class="pre">0,0884</span></code>, median <code class="docutils literal notranslate"><span class="pre">0,0792</span></code>) dan kelas <code class="docutils literal notranslate"><span class="pre">non_berisik</span></code> (rata-rata <code class="docutils literal notranslate"><span class="pre">0,0316</span></code>, median <code class="docutils literal notranslate"><span class="pre">0,0196</span></code>), meskipun tetap terdapat area tumpang-tindih (<em>overlap</em>) yang membutuhkan dukungan fitur spektral dan MFCC lainnya.</p>
 </section>
 </section>
 
@@ -582,10 +584,10 @@
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#asal-dan-jumlah-data">2.1 Asal dan Jumlah Data</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#distribusi-durasi-rekaman">2.2 Distribusi Durasi Rekaman</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#audit-duplikasi-dan-konflik-label">2.3 Audit Duplikasi dan Konflik Label</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#visualisasi-eksploratif">2.4 Visualisasi Eksploratif</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#asal-dan-struktur-dataset-awal">2.1 Asal dan Struktur Dataset Awal</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#audit-duplikasi-dan-konflik-label-sha-256">2.2 Audit Duplikasi dan Konflik Label (SHA-256)</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#distribusi-dataset-bersih-setelah-audit">2.3 Distribusi Dataset Bersih Setelah Audit</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#karakteristik-nilai-fitur-utama">2.4 Karakteristik Nilai Fitur Utama</a></li>
 </ul>
   </nav></div>
 
@@ -600,7 +602,7 @@
   <div class="footer-item">
     
 <p class="component-author">
-By Tim Proyek Sains Data
+By Kelompok 1 — Mata Kuliah Penambangan Sains Data (PSD-A)
 </p>
 
   </div>

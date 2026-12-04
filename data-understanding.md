@@ -1,54 +1,24 @@
 # Data Understanding — Deskripsi Dataset dan Eksplorasi Awal
 
-Tahap *Data Understanding* berfokus pada pengenalan dataset audio mentah, identifikasi format fisik, pemeriksaan distribusi karakteristik temporal, serta audit terhadap keaslian dan konsistensi label rekaman.
+Tahap *Data Understanding* berfokus pada pengenalan dataset awal, struktur tabel fitur, distribusi kelas, serta audit integritas menggunakan *fingerprint* SHA-256.
 
-## 2.1 Asal dan Jumlah Data
+## 2.1 Asal dan Struktur Dataset Awal
 
-Dataset proyek ini bersumber dari kontribusi mahasiswa dalam kelas perkuliahan Proyek Sains Data yang dihimpun dalam dua berkas arsip terkompresi melalui Google Drive kelas. Audit awal terhadap dataset mentah menghasilkan rincian kuantitatif sebagai berikut:
+Dataset proyek bersumber dari kontribusi mahasiswa kelas Penambangan Sains Data (PSD-A) yang terdiri atas dua arsip audio MP3 (`berisik` dan `non_berisik`) beserta berkas fitur hasil ekstraksi `data/dataset_fitur_suara_original.csv`.
 
-| Kelas Target | Jumlah Entri Awal | Persentase |
-|---|---:|---:|
-| Berisik | 104 | 50,24% |
-| Non-berisik | 103 | 49,76% |
-| **Total** | **207** | **100,00%** |
+Audit awal pada `data/dataset_manifest.csv` dan `data/dataset_audit_summary.json` menunjukkan rincian sebagai berikut:
 
-Seluruh 207 berkas audio berhasil didekode secara tuntas pada proses audit awal. Kendati mayoritas berkas menggunakan ekstensi nama `.mp3`, inspeksi struktur *container* dan *codec* riil menunjukkan keberagaman format berkas sebagai berikut:
-- **204 berkas**: Terverifikasi sebagai format MPEG Audio (MP3).
-- **2 berkas**: Berformat Advanced Audio Coding (AAC).
-- **1 berkas**: Merupakan *container* QuickTime/MOV/MP4 dengan *stream* audio berkodek AAC.
+| Kelas Target | Kode Label CSV | Jumlah Entri Awal | Persentase |
+|---|---|---:|---:|
+| Berisik (`berisik`) | `1` | 100 | 50,00% |
+| Non-berisik (`non_berisik`) | `0` | 100 | 50,00% |
+| **Total** | | **200** | **100,00%** |
 
-Temuan ini membuktikan bahwa pipeline pemrosesan tidak boleh hanya bergantung pada ekstensi berkas visual, melainkan harus memanfaatkan pustaka decoding yang mampu membaca struktur internal berkas (*magic bytes*).
-
-Selain variasi format, parameter akustik dasar rekaman juga menunjukkan keragaman yang signifikan sebelum standardisasi:
-- **Sample Rate Sumber**: 129 berkas memiliki *sample rate* 48.000 Hz, 72 berkas sebesar 44.100 Hz, dan 6 berkas sebesar 16.000 Hz.
-- **Konfigurasi Kanal**: 147 berkas memiliki dua saluran audio (stereo), sedangkan 60 berkas memiliki satu saluran (mono).
-
-## 2.2 Distribusi Durasi Rekaman
-
-Analisis durasi rekaman audio mentah dihitung untuk masing-masing kelas target. Hasil statistik deskriptif disajikan pada tabel berikut:
-
-| Kelas | Durasi Minimum | Median | Rata-rata (*Mean*) | Durasi Maksimum |
-|---|---:|---:|---:|---:|
-| Berisik | 18,039 detik | 30,216 detik | 31,135 detik | 48,170 detik |
-| Non-berisik | 29,510 detik | 30,250 detik | 30,673 detik | 38,496 detik |
-
-Berdasarkan tabel di atas, sebagian besar rekaman audio terpusat pada durasi sekitar 30 detik (median 30,2 detik). Dalam eksperimen pemodelan ini, setiap berkas audio utuh diperlakukan sebagai satu sampel pengamatan (*instance*) independen. Berkas tidak dipecah menjadi segmen-segmen pendek (*chunking*) guna menghindari korelasi spasio-temporal semu antar-segmen yang berasal dari rekaman yang sama.
-
-## 2.3 Audit Duplikasi dan Konflik Label
-
-Integritas dataset diperiksa menggunakan teknik *hash fingerprinting* SHA-256 terhadap seluruh berkas audio mentah. Temuan audit menunjukkan:
-- Dari 207 entri awal, teridentifikasi sebanyak **184 nilai hash SHA-256 unik**.
-- Ditemukan **18 kelompok duplikasi byte-identik** yang mencakup total **41 entri berkas**.
-- Sebanyak **17 kelompok duplikat** berada dalam kelas label yang konsisten (*intra-class duplicate*).
-- Ditemukan **1 kelompok duplikat yang memiliki konflik label antar-kelas (*cross-label conflict*)**, di mana satu nilai hash byte yang sama persis muncul pada dua nama berkas dengan label berlawanan:
-  1. `24-034 berisik 1.mp3` (diberi label folder `berisik`)
-  2. `24-034 non-berisik 1.mp3` (diberi label folder `non_berisik`)
-
-Karena kedua berkas tersebut identik hingga level biner (*byte-for-byte*), metadata rekaman saja tidak dapat memastikan kebenaran semantiknya tanpa verifikasi langsung dari pemilik rekaman. Oleh sebab itu, kedua berkas yang berkonflik tersebut dikeluarkan sementara dari matriks pemodelan. Sementara itu, untuk 17 kelompok duplikat dalam kelas yang sama, dipertahankan satu representasi berkas unik secara deterministik agar konten yang sama tidak mendistorsi bobot pembelajaran model.
-
-## 2.4 Visualisasi Eksploratif
-
-Berikut adalah representasi visual dari distribusi kelas dan karakteristik dataset:
+Pemeriksaan konsistensi antara CSV fitur dan arsip MP3 memastikan:
+- Seluruh **200 nama file** pada `data/dataset_fitur_suara_original.csv` cocok dengan 200 berkas audio di dalam dua arsip ZIP.
+- Tabel awal memiliki dimensi **200 baris × 18 kolom** (`nama_file`, 16 fitur numerik kontinu, dan `label`).
+- Tidak ditemukan nilai kosong (*missing cells* = **0**) maupun baris CSV yang terduplikasi persis secara teks (*duplicate rows* = **0**).
+- Teridentifikasi sebanyak **35 ID sumber mahasiswa** (`student_id`) unik dari pola penamaan berkas.
 
 ```{figure} images/raw_class_distribution.png
 ---
@@ -56,8 +26,31 @@ name: fig-raw-class-dist
 width: 75%
 align: center
 ---
-Distribusi kelas pada dataset awal (207 rekaman mentah: 104 berisik dan 103 non-berisik).
+Distribusi kelas pada dataset awal (200 berkas MP3: 100 Berisik dan 100 Non-berisik).
 ```
+
+## 2.2 Audit Duplikasi dan Konflik Label (SHA-256)
+
+Meskipun nama file pada CSV berbeda-beda, pemeriksaan integritas isi biner menggunakan *hash fingerprinting* **SHA-256** (`data/duplicate_audit.csv`) mengungkap adanya berkas audio dengan isi identik:
+
+- Dari **200 entri awal**, terdapat **177 nilai hash SHA-256 unik**.
+- Terdeteksi **18 kelompok konten byte-identik**, yang terbagi menjadi:
+  1. **17 kelompok duplikasi intra-kelas (*duplicate_same_label*)**: Melibatkan **39 entri** yang memiliki isi biner sama persis di dalam kelas label yang sama (sehingga terdapat **22 salinan berlebih** — 11 pada kelas `berisik` dan 11 pada kelas `non_berisik`).
+  2. **1 kelompok konflik lintas-kelas (*conflicting_label*)**: Satu nilai hash SHA-256 (`c963e6beecaa3b2cff4db82b8f86aafa4e50ab33ea7065e1bf73ee954a63830e`) muncul pada dua berkas dengan label yang bertentangan:
+     - `24-034 berisik 1.mp3` (label `berisik`)
+     - `24-034 non-berisik 1.mp3` (label `non_berisik`)
+
+Karena kedua berkas konflik identik hingga tingkat biner, label sebenarnya tidak dapat dipastikan dari metadata saja sehingga kedua entri tersebut dikeluarkan sementara dari matriks pemodelan. Sementara untuk 17 kelompok duplikasi dalam kelas yang sama, dipertahankan satu perwakilan per hash agar model tidak bias terhadap konten yang berulang.
+
+## 2.3 Distribusi Dataset Bersih Setelah Audit
+
+Setelah pembersihan dijalankan oleh `prepare_dataset.py` menjadi `data/features_model.csv`, diperoleh **176 sampel unik yang seimbang sempurna**:
+
+| Kelas Target | Jumlah Awal | Konflik Lintas-Kelas Dikeluarkan | Salinan Intra-Kelas Dihapus | Jumlah Bersih |
+|---|---:|---:|---:|---:|
+| Berisik (`berisik`) | 100 | 1 | 11 | **88** |
+| Non-berisik (`non_berisik`) | 100 | 1 | 11 | **88** |
+| **Total** | **200** | **2** | **22** | **176** |
 
 ```{figure} images/cleaned_class_distribution.png
 ---
@@ -65,14 +58,9 @@ name: fig-cleaned-class-dist
 width: 75%
 align: center
 ---
-Distribusi kelas setelah tahap deduplikasi dan eksklusi berkas konflik label (183 sampel unik: 92 berisik dan 91 non-berisik).
+Distribusi kelas setelah tahap deduplikasi SHA-256 dan eksklusi konflik label (176 sampel bersih: 88 Berisik dan 88 Non-berisik).
 ```
 
-```{figure} images/duration_distribution.png
----
-name: fig-duration-dist
-width: 85%
-align: center
----
-Distribusi durasi rekaman audio untuk kategori berisik dan non-berisik, menunjukkan pemusatan data pada kisaran 30 detik.
-```
+## 2.4 Karakteristik Nilai Fitur Utama
+
+Berdasarkan 176 sampel bersih pada `data/features_model.csv`, fitur energi `rms_mean` menunjukkan kecenderungan pemisahan yang jelas antara kelas `berisik` (rata-rata `0,0884`, median `0,0792`) dan kelas `non_berisik` (rata-rata `0,0316`, median `0,0196`), meskipun tetap terdapat area tumpang-tindih (*overlap*) yang membutuhkan dukungan fitur spektral dan MFCC lainnya.

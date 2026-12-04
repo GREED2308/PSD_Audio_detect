@@ -1,44 +1,48 @@
 # Modeling — Pembangunan Model Klasifikasi
 
-Tahap *Modeling* mencakup pemilihan algoritma pembelajaran mesin, perancangan skema validasi silang bebas kebocoran data (*leak-free cross-validation*), serta penalaan hyperparameter optimal.
+Tahap *Modeling* pada `train_model.py` mencakup pemilihan algoritma klasifikasi, skema validasi silang berkelompok bebas kebocoran data (*leak-free cross-validation*), pelatihan model final, serta penyimpanan artefak model.
 
 ## 6.1 Algoritma Random Forest
 
-Model klasifikasi utama yang diimplementasikan adalah `RandomForestClassifier` dari pustaka scikit-learn {cite}`scikitlearn`. Random Forest merupakan algoritma *ensemble learning* berbasis pohon keputusan (*decision trees*) yang mengombinasikan teknik *bootstrap aggregating* (bagging) dan seleksi acak fitur (*random subspace method*).
+Model klasifikasi yang digunakan adalah **`RandomForestClassifier`** dari scikit-learn {cite}`scikitlearn`. Random Forest membangun ansambel banyak pohon keputusan (*decision trees*) melalui *bootstrap aggregating* dan pemilihan acak fitur pada setiap percabangan.
 
-Beberapa pertimbangan akademis dan praktis dalam pemilihan Random Forest untuk proyek ini meliputi:
-1. **Ketahanan terhadap Data Berdimensi Sedang**: Algoritma ini terbukti sangat efektif dan stabil pada data tabular berdimensi kecil hingga menengah ($183 \times 32$).
-2. **Invariansi terhadap Skala Fitur**: Berbeda dengan model linier, Support Vector Machine (SVM), atau Neural Network, Random Forest tidak memerlukan normalisasi skala fitur (*feature scaling*) karena pemisahan percabangan (*node split*) didasarkan pada perbandingan nilai urutan (*rank order*).
-3. **Mereduksi Risiko Overfitting**: Penggabungan prediksi dari ratusan pohon keputusan individual secara signifikan memperkecil varians model dibandingkan penggunaan satu pohon keputusan tunggal (*Decision Tree*).
-4. **Efisiensi Komputasi**: Proses inferensi sangat cepat, memungkinkan respons prediksi langsung (*near real-time*) pada antarmuka aplikasi web.
+Alasan pemilihan Random Forest untuk proyek ini:
+1. **Efektif untuk Data Tabular Berdimensi Ringkas**: Stabil dan tangguh pada matriks fitur berukuran $176 \times 16$.
+2. **Tidak Memerlukan Normalisasi Skala Fitur**: Pemisahan cabang pohon didasarkan pada ambang nilai tiap fitur, sehingga perbedaan skala antara `centroid_mean` (ratusan hingga ribuan Hz) dan `rms_mean` / `zcr_mean` (di bawah 1) tidak memerlukan *feature scaling*.
+3. **Regularisasi Alami terhadap Overfitting**: Penggunaan 200 pohon keputusan serta pembatasan jumlah sampel minimum per daun (`min_samples_leaf=4`) mencegah pohon menghafal derau individual.
+4. **Inferensi Cepat untuk Aplikasi Real-Time**: Prediksi kelas dan probabilitas (`predict` & `predict_proba`) berjalan sangat cepat pada pembaruan jendela mikrofon tiap 2 detik.
 
-## 6.2 Skema Validasi Berkelompok (*StratifiedGroupKFold*)
+## 6.2 Konfigurasi Hyperparameter Model
 
-Untuk menghindari estimasi performa yang overoptimis akibat kemiripan karakteristik rekaman dari sumber yang sama, partisi data dilakukan dengan skema `StratifiedGroupKFold` 5-fold:
-- **Held-out Test Set**: Satu fold independen berisi 34 sampel (18 berisik dan 16 non-berisik) dari 6 kelompok sumber rekaman dialokasikan khusus untuk pengujian performa akhir.
-- **Training Set**: Empat fold lainnya berisi 149 sampel (74 berisik dan 75 non-berisik) dari 21 kelompok sumber rekaman digunakan untuk penalaan parameter dan pelatihan model.
-- **Pencegahan Data Leakage**: Overlap kelompok sumber (*source-group overlap*) antara himpunan latih dan uji dipastikan bernilai **0**.
+Konfigurasi `RandomForestClassifier` yang ditetapkan pada `train_model.py` dan tercatat di `models/model_metadata.json` adalah:
 
-| Karakteristik Partisi | Subset Pelatihan (*Train Set*) | Subset Pengujian (*Test Set*) |
-|---|---:|---:|
-| Total Sampel | 149 | 34 |
-| Jumlah Kelas Berisik | 74 | 18 |
-| Jumlah Kelas Non-berisik | 75 | 16 |
-| Jumlah Kelompok Sumber (*Groups*) | 21 | 6 |
-| **Tingkat Tumpang-Tindih Kelompok (*Overlap*)** | \multicolumn{2}{c|}{**0 kelompok**} |
+| Parameter | Nilai | Keterangan |
+|---|---:|---|
+| `n_estimators` | `200` | Jumlah pohon keputusan (*decision trees*) di dalam hutan |
+| `max_depth` | `None` | Kedalaman pohon dibiarkan tumbuh penuh hingga batas daun |
+| `max_features` | `"sqrt"` | Jumlah fitur acak yang dipertimbangkan tiap pemisahan node ($\sqrt{16} = 4$) |
+| `min_samples_leaf` | `4` | Minimal 4 sampel pada setiap *leaf node* sebagai regularisasi |
+| `class_weight` | `"balanced"` | Penyeimbangan bobot kelas secara otomatis |
+| `random_state` | `42` | *Seed* acak tetap agar hasil pelatihan dapat direproduksi ulang |
 
-## 6.3 Pencarian Hyperparameter Optimal (*Grid Search*)
+## 6.3 Skema Validasi Silang Berkelompok (`StratifiedGroupKFold`)
 
-Penalaan hyperparameter dilakukan pada subset data latih (149 sampel) menggunakan skema validasi silang 4-fold `StratifiedGroupKFold` internal (*inner CV*). Ruang pencarian (*parameter grid*) yang dievaluasi mencakup:
+Agar estimasi performa mencerminkan kemampuan generalisasi ke perekam baru, validasi menggunakan **5-fold `StratifiedGroupKFold`** *out-of-fold* (`n_splits=5`, `shuffle=True`, `random_state=42`) dengan **`groups=source_student_id`** (35 kelompok sumber perekam).
 
-| Hyperparameter | Kandidat Nilai yang Dievaluasi | Parameter Terbaik Terpilih |
-|---|---|---|
-| `n_estimators` | [200, 400] | **200** |
-| `max_depth` | [`None`, 12] | **`None`** (pohon tumbuh penuh) |
-| `min_samples_leaf` | [1, 2, 4] | **4** |
-| `max_features` | [`'sqrt'`, 0.7] | **`'sqrt'`** |
+Pada setiap fold, seluruh sampel dari mahasiswa yang sama hanya berada di subset latih **atau** subset uji, sehingga **`group_overlap = 0`** di seluruh fold. Rincian pembagian data tiap fold (dari `reports/grouped_cv_folds.csv`) adalah:
 
-Kriteria seleksi model terbaik didasarkan pada nilai **Macro F1-score** tertinggi pada validasi silang internal:
-- **Best Inner Grouped-CV Macro F1**: **0,7323** (73,23%).
+| Fold | Baris Latih (*Train*) | Baris Uji (*Test*) | Grup Latih | Grup Uji | Overlap Grup |
+|---:|---:|---:|---:|---:|---:|
+| Fold 1 | 142 | 34 | 28 | 7 | 0 |
+| Fold 2 | 139 | 37 | 27 | 8 | 0 |
+| Fold 3 | 143 | 33 | 29 | 6 | 0 |
+| Fold 4 | 139 | 37 | 28 | 7 | 0 |
+| Fold 5 | 141 | 35 | 28 | 7 | 0 |
 
-Hyperparameter `min_samples_leaf=4` berperan penting sebagai mekanisme regularisasi untuk membatasi kompleksitas cabang pohon terkecil, sehingga mencegah pohon keputusan menghafal derau lokal (*noise*) dari rekaman pelatihan. Model akhir dilatih ulang pada seluruh 149 data latih dengan konfigurasi parameter terbaik tersebut dan disimpan ke dalam berkas biner `models/random_forest.joblib`.
+## 6.4 Pelatihan Model Final dan Ekspor Artefak
+
+Setelah seluruh prediksi *out-of-fold* dikumpulkan untuk evaluasi objektif, model final `RandomForestClassifier` dengan parameter yang sama dilatih ulang (*refit*) menggunakan keseluruhan **176 sampel bersih** (`final_model.fit(X, y)`), lalu diekspor menggunakan `joblib.dump`:
+
+- **`models/random_forest.joblib`**: Berisi objek model terlatih (`model`) dan daftar urutan 16 fitur (`feature_names`).
+- **`models/model_metadata.json`**: Menyimpan parameter model, daftar fitur, konfigurasi *sample rate* 22.050 Hz, serta ringkasan evaluasi 5-fold OOF.
+- **`reports/`**: Menyimpan `evaluation_results.json`, `grouped_cv_folds.csv`, `oof_predictions.csv`, dan `feature_importance.csv`.
